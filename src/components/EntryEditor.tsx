@@ -419,8 +419,6 @@ export function EntryEditor({
       <RhymePanel
         isOpen={showRhymePanel}
         onClose={() => setShowRhymePanel(false)}
-        editorRef={textareaRef}
-        body={body}
         onInsert={insertRhymedWord}
       />
 

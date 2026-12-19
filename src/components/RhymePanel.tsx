@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 const STOP_WORDS = new Set([
@@ -38,7 +38,7 @@ async function fetchWords(
   rel: "rel_rhy" | "rel_nry" | "rel_syn" | "rel_ant" | "ml"
 ): Promise<WordResult[]> {
   const res = await fetch(
-    `https://api.datamuse.com/words?${rel}=${encodeURIComponent(word)}&max=40&md=f`
+    `https://api.datamuse.com/words?${rel}=${encodeURIComponent(word)}&max=200&md=f`
   );
   if (!res.ok) throw new Error("no connection");
   return res.json();
@@ -47,6 +47,20 @@ async function fetchWords(
 function countSyllables(word: string): number {
   const vowels = word.toLowerCase().match(/[aeiouy]+/g);
   return vowels ? vowels.length : 1;
+}
+
+async function fetchTargetSyllables(word: string): Promise<number | undefined> {
+  try {
+    const res = await fetch(
+      `https://api.datamuse.com/words?sp=${encodeURIComponent(word)}&md=s&max=1`
+    );
+    if (!res.ok) return undefined;
+    const results = await res.json();
+    const first = Array.isArray(results) ? results[0] : undefined;
+    return typeof first?.numSyllables === "number" ? first.numSyllables : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function filterAndRank(
@@ -70,6 +84,11 @@ function filterAndRank(
       const aDiff = Math.abs(aSyllables - targetSyllables);
       const bDiff = Math.abs(bSyllables - targetSyllables);
       if (aDiff !== bDiff) return aDiff - bDiff;
+      const freqA = extractFreq(a.tags);
+      const freqB = extractFreq(b.tags);
+      if (freqA !== undefined && freqB !== undefined && freqA !== freqB) {
+        return freqB - freqA;
+      }
       return (b.score ?? 0) - (a.score ?? 0);
     })
     .map((r) => r.word);
@@ -108,7 +127,8 @@ function filterByFreqAndSyllables(
 }
 
 async function fetchAll(word: string): Promise<RhymeData> {
-  const targetSyllables = countSyllables(word);
+  const apiSyllables = await fetchTargetSyllables(word);
+  const targetSyllables = apiSyllables ?? countSyllables(word);
   const [rhymes, nearRhymes, synonyms, antonyms, related] = await Promise.all([
     fetchWords(word, "rel_rhy"),
     fetchWords(word, "rel_nry"),
@@ -129,36 +149,22 @@ async function fetchAll(word: string): Promise<RhymeData> {
 interface RhymePanelProps {
   isOpen: boolean;
   onClose: () => void;
-  editorRef: React.RefObject<HTMLTextAreaElement | null>;
-  body: string;
   onInsert: (word: string) => void;
 }
 
 export function RhymePanel({
   isOpen,
   onClose,
-  editorRef,
-  body,
   onInsert,
 }: RhymePanelProps) {
-  const [searchedWord, setSearchedWord] = useState("");
+  const [word, setWord] = useState("");
   const [data, setData] = useState<RhymeData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [mode, setMode] = useState("rhymes");
   const debounceRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const justOpenedRef = useRef(true);
-
-  function getWordAtCursor(): string {
-    const textarea = editorRef.current;
-    if (!textarea) return "";
-    const pos = textarea.selectionStart;
-    const text = body.slice(0, pos);
-    const match = text.match(/([a-zA-Z']+)$/);
-    const word = match?.[1];
-    return word ? word.toLowerCase() : "";
-  }
+  const wordInputRef = useRef<HTMLInputElement>(null);
 
   function fetchWithDebounce(word: string) {
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
@@ -183,16 +189,16 @@ export function RhymePanel({
   }
 
   useEffect(() => {
-    if (isOpen) {
-      justOpenedRef.current = true;
-      const word = getWordAtCursor();
-      setSearchedWord(word);
-      if (word) fetchWithDebounce(word);
-    }
+    if (!isOpen) return;
+    setWord("");
+    setData(null);
+    setLoading(false);
+    setError(false);
+    window.setTimeout(() => wordInputRef.current?.focus(), 0);
     return () => {
       if (debounceRef.current) window.clearTimeout(debounceRef.current);
     };
-  }, [isOpen, body, editorRef]);
+  }, [isOpen]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -239,12 +245,26 @@ export function RhymePanel({
       style={{ animation: "slideDown 150ms ease-out" }}
     >
       <div className="mx-auto max-w-3xl px-5 py-3">
-        <div className="flex items-center justify-between gap-3">
-          {searchedWord && (
-            <span className="text-sm font-medium text-foreground">
-              "{searchedWord}"
-            </span>
-          )}
+        <div className="flex items-center gap-2">
+          <input
+            ref={wordInputRef}
+            type="text"
+            value={word}
+            onChange={(event) => {
+              const next = event.target.value;
+              setWord(next);
+              if (next.trim()) fetchWithDebounce(next.trim());
+              else {
+                setData(null);
+                setLoading(false);
+                setError(false);
+              }
+            }}
+            placeholder="type a word to find rhymes…"
+            className="min-w-0 flex-1 border-b border-border/60 bg-transparent py-1.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-foreground/60 focus:outline-none"
+            aria-label="Type a word to find rhymes"
+            autoFocus
+          />
           <button
             type="button"
             onClick={onClose}
@@ -286,22 +306,20 @@ export function RhymePanel({
             </div>
 
             {currentList.length > 0 ? (
-              <div className="mt-3 space-y-2">
-                <div className="flex flex-wrap gap-1.5">
-                  {currentList.map((w) => (
-                    <button
-                      key={w}
-                      type="button"
-                      onClick={() => {
-                        onInsert(w);
-                        onClose();
-                      }}
-                      className="text-sm text-foreground hover:text-primary transition-colors whitespace-nowrap"
-                    >
-                      {w}
-                    </button>
-                  ))}
-                </div>
+              <div className="mt-2 grid max-h-44 grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto sm:grid-cols-3">
+                {currentList.map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => {
+                      onInsert(w);
+                      onClose();
+                    }}
+                    className="text-left text-sm text-foreground hover:text-primary"
+                  >
+                    {w}
+                  </button>
+                ))}
               </div>
             ) : (
               <div className="mt-3 text-sm text-muted-foreground">nothing for this word.</div>
