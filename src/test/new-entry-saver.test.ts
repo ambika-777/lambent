@@ -12,6 +12,7 @@ const baseDraft: EntryDraft = {
   is_draft: true,
   poet: null,
   source: null,
+  language: "en",
 };
 
 function makeEntry(overrides: Partial<Entry> = {}): Entry {
@@ -27,6 +28,7 @@ function makeEntry(overrides: Partial<Entry> = {}): Entry {
     is_draft: true,
     poet: null,
     source: null,
+    language: "en",
     created_at: "2026-12-07T10:00:00.000Z",
     updated_at: "2026-12-07T10:00:00.000Z",
     ...overrides,

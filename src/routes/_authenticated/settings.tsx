@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { useTheme, useFontSize, ThemeChoice } from "@/lib/preferences";
+import { useTheme, useFontSize, useLanguage, ThemeChoice } from "@/lib/preferences";
+import { LANGUAGES, type Language } from "@/lib/entries";
 import { Slider } from "@/components/ui/slider";
 import { PAGE_STYLES, type PageStyle, DEFAULT_PAGE_STYLE, notebookPreferenceQueryOptions, savePageStyle } from "@/lib/notebook-preferences";
 import { entriesQueryOptions } from "@/lib/entries";
@@ -34,6 +35,7 @@ function SettingsPage() {
   const navigate = useNavigate();
   const [theme, setTheme] = useTheme();
   const [fontSize, setFontSize] = useFontSize();
+  const [language, setLanguage] = useLanguage();
   const [pageStyle, setPageStyleState] = useState<PageStyle>(DEFAULT_PAGE_STYLE);
   const [displayName, setDisplayName] = useState("");
   const [saveNameStatus, setSaveNameStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -236,6 +238,33 @@ function SettingsPage() {
             <div className="rounded-lg border border-border/80 bg-card p-4 font-reading transition-all duration-200" style={{ fontSize: `${fontSize}px` }} aria-live="polite">
               The quick brown fox
             </div>
+          </div>
+        </section>
+
+        <Separator className="my-6" />
+
+        {/* Default language section */}
+        <section className="mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-medium text-foreground">Default language</h2>
+          </div>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Default language">
+            {LANGUAGES.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={language === value}
+                onClick={() => setLanguage(value)}
+                className={
+                  language === value
+                    ? "rounded-full border border-primary/40 bg-accent px-3 py-1.5 text-xs font-medium text-foreground flex items-center gap-1.5"
+                    : "rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/50 flex items-center gap-1.5"
+                }
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </section>
 

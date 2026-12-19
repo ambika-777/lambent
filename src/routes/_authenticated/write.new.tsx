@@ -108,6 +108,7 @@ function NewEntrySession({
         tags: [],
         is_favorite: false,
         is_draft: true,
+        language: "en",
       }}
       onSave={saver.save}
       onDone={handleDone}

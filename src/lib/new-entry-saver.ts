@@ -37,6 +37,7 @@ export function createNewEntrySaver({ create, update, onSaved, onFailed }: NewEn
         source: draft.source ?? null,
         tags: draft.tags,
         is_draft: draft.is_draft,
+        language: draft.language ?? "en",
       });
       entryId = created.id;
       saved = draft.is_favorite

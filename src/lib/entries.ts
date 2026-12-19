@@ -3,6 +3,15 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type EntryType = "poem" | "journal" | "reading";
 
+export type Language = "en" | "ne" | "hi" | "sa";
+
+export const LANGUAGES = [
+  { value: "en", label: "English" },
+  { value: "ne", label: "Nepali" },
+  { value: "hi", label: "Hindi" },
+  { value: "sa", label: "Sanskrit" },
+] as const;
+
 export interface Entry {
   id: string;
   user_id: string;
@@ -15,6 +24,7 @@ export interface Entry {
   is_draft: boolean;
   poet: string | null;
   source: string | null;
+  language: Language;
   created_at: string;
   updated_at: string;
 }
@@ -30,7 +40,7 @@ export interface EntryVersion {
 
 export type EntryDraft = Pick<
   Entry,
-  "type" | "title" | "body" | "mood" | "tags" | "is_favorite" | "is_draft" | "poet" | "source"
+  "type" | "title" | "body" | "mood" | "tags" | "is_favorite" | "is_draft" | "poet" | "source" | "language"
 >;
 
 export const PRIMARY_MOODS = [
@@ -137,7 +147,8 @@ export async function createEntry(input: Omit<EntryDraft, "is_favorite">): Promi
       source: input.source,
       tags: input.tags,
       is_draft: input.is_draft,
-    })
+      language: input.language ?? "en",
+    } as any)
     .select("*")
     .single();
   if (error) throw error;
@@ -156,7 +167,7 @@ export async function updateEntry(
 
   const { data, error } = await supabase
     .from("entries")
-    .update(patch)
+    .update(patch as any)
     .eq("id", id)
     .select("*")
     .single();

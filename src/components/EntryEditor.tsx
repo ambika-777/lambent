@@ -3,15 +3,17 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, ChevronDown, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import {
+  LANGUAGES,
   MORE_MOODS,
   PRIMARY_MOODS,
   type Entry,
   type EntryDraft,
   type EntryType,
   formatEntryDate,
+  type Language,
 } from "@/lib/entries";
 import { Button } from "@/components/ui/button";
-import { useFontSize } from "@/lib/preferences";
+import { useFontSize, readLanguage } from "@/lib/preferences";
 import { RhymePanel } from "@/components/RhymePanel";
 
 interface EntryEditorProps {
@@ -44,6 +46,7 @@ export function EntryEditor({
   const [title, setTitle] = useState(initial.title);
   const [body, setBody] = useState(initial.body);
   const [mood, setMood] = useState<string | null>(initial.mood);
+  const [language, setLanguage] = useState<Language>(initial.language ?? readLanguage());
   const [poet, setPoet] = useState<string | null>(initial.poet ?? null);
   const [source, setSource] = useState<string | null>(initial.source ?? null);
   const [tags, setTags] = useState<string[]>(initial.tags);
@@ -92,6 +95,7 @@ export function EntryEditor({
       tags,
       is_favorite: isFavorite,
       is_draft: initial.is_draft,
+      language,
     };
   }
 
@@ -463,6 +467,21 @@ export function EntryEditor({
                   />
                 </button>
                 {showMoreMoods && MORE_MOODS.map(renderMood)}
+              </div>
+
+              <div className="mt-4 flex items-center gap-2">
+                <label className="text-xs text-muted-foreground">Language</label>
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as Language)}
+                  className="rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.value} value={l.value}>
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">

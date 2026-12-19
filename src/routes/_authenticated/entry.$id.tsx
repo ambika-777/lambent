@@ -150,6 +150,7 @@ function EntryDetailPage() {
           is_favorite: entry.is_favorite,
           is_draft: entry.is_draft,
           created_at: entry.created_at,
+          language: entry.language,
         }}
         entryId={entry.id}
         onSave={handleSave}

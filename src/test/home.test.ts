@@ -15,6 +15,7 @@ function makeEntry(overrides: Partial<Entry>): Entry {
     is_draft: false,
     poet: null,
     source: null,
+    language: "en",
     created_at: "2026-11-01T10:00:00.000Z",
     updated_at: "2026-11-01T10:00:00.000Z",
     ...overrides,

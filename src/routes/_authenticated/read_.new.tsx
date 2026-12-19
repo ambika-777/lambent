@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { formatEntryDate } from "@/lib/entries";
+import { formatEntryDate, LANGUAGES, type Language } from "@/lib/entries";
 
 export const Route = createFileRoute("/_authenticated/read_/new")({
   component: ReadNewPage,
@@ -18,6 +18,7 @@ function ReadNewPage() {
   const [body, setBody] = useState("");
   const [poet, setPoet] = useState("");
   const [source, setSource] = useState("");
+  const [language, setLanguage] = useState<Language>("en");
   const [isSaving, setIsSaving] = useState(false);
 
   async function handleSave(event: React.FormEvent) {
@@ -52,7 +53,8 @@ function ReadNewPage() {
           is_favorite: false,
           tags: [],
           mood: null,
-        })
+          language,
+        } as any)
         .select("*")
         .single();
 
@@ -142,6 +144,23 @@ function ReadNewPage() {
             <p className="mt-1 text-[11px] text-muted-foreground">
               Tell us where this poem came from so it stays attributed.
             </p>
+          </div>
+
+          <div>
+            <label className="block text-xs uppercase text-muted-foreground mb-2">
+              Language
+            </label>
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as Language)}
+              className="w-full rounded border border-border bg-background px-3 py-2 text-base text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.value} value={l.value}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <Button

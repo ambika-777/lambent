@@ -1,12 +1,15 @@
 import { useEffect, useState, useCallback } from "react";
 
 export type ThemeChoice = "light" | "dark" | "system";
+export type Language = "en" | "ne" | "hi" | "sa";
 
 const THEME_KEY = "lambent-theme";
 const FONT_SIZE_KEY = "lambent-font-size";
+const LANGUAGE_KEY = "lambent-language";
 
 export const DEFAULT_THEME: ThemeChoice = "system";
 export const DEFAULT_FONT_SIZE = 18;
+export const DEFAULT_LANGUAGE: Language = "en";
 
 const OLD_FONT_SIZE_MAP: Record<string, number> = {
   small: 16,
@@ -16,6 +19,54 @@ const OLD_FONT_SIZE_MAP: Record<string, number> = {
 
 function clampFontSize(value: number): number {
   return Math.min(28, Math.max(12, Math.round(value)));
+}
+
+export function readLanguage(): Language {
+  if (typeof window === "undefined") return DEFAULT_LANGUAGE;
+  try {
+    const value = window.localStorage.getItem(LANGUAGE_KEY);
+    if (value === "en" || value === "ne" || value === "hi" || value === "sa") return value;
+  } catch {
+    // ignore
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+export function writeLanguage(language: Language): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(LANGUAGE_KEY, language);
+  } catch {
+    // ignore
+  }
+}
+
+export function setLanguage(language: Language): void {
+  writeLanguage(language);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("lambent-preferences-change", { detail: { language } }));
+  }
+}
+
+export function useLanguage(): [Language, (language: Language) => void] {
+  const [language, setLanguageState] = useState<Language>(() => readLanguage());
+
+  useEffect(() => {
+    function handleChange(e: CustomEvent) {
+      if (e.detail?.language !== undefined) {
+        setLanguageState(e.detail.language);
+      }
+    }
+    window.addEventListener("lambent-preferences-change", handleChange as EventListener);
+    return () => window.removeEventListener("lambent-preferences-change", handleChange as EventListener);
+  }, []);
+
+  const setLanguageCallback = useCallback((newLanguage: Language) => {
+    setLanguage(newLanguage);
+    setLanguageState(newLanguage);
+  }, []);
+
+  return [language, setLanguageCallback];
 }
 
 export function readTheme(): ThemeChoice {

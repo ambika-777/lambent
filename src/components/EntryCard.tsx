@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Star } from "lucide-react";
 import { toast } from "sonner";
-import { formatEntryDate, updateEntry, type Entry } from "@/lib/entries";
+import { formatEntryDate, updateEntry, type Entry, LANGUAGES } from "@/lib/entries";
 
 export function EntryCard({ entry }: { entry: Entry }) {
   const queryClient = useQueryClient();
@@ -25,6 +25,11 @@ export function EntryCard({ entry }: { entry: Entry }) {
             <span className="text-[11px] uppercase text-muted-foreground">
               {entry.type === "reading" ? "Reading" : entry.type === "poem" ? "Poem" : "Journal"}
             </span>
+            {entry.language !== "en" && (
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-secondary-foreground">
+                {LANGUAGES.find((l) => l.value === entry.language)?.label ?? entry.language}
+              </span>
+            )}
             {entry.is_draft && (
               <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-secondary-foreground">
                 Draft
