@@ -325,11 +325,11 @@ export function EntryEditor({
 
             <button
               type="button"
-              onClick={() => setShowRhymePanel((open) => !open)}
+              onClick={() => setShowRhymePanel(true)}
               className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
-              aria-label={showRhymePanel ? "Hide rhyme panel" : "Show rhyme panel"}
+              aria-label="Find a word"
             >
-              {showRhymePanel ? "hide rhymes" : "show rhymes"}
+              find a word
             </button>
 
             <Button
