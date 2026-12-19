@@ -322,7 +322,27 @@ export function RhymePanel({
                 ))}
               </div>
             ) : (
-              <div className="mt-3 text-sm text-muted-foreground">nothing for this word.</div>
+              <div className="mt-3 text-sm text-muted-foreground">
+                nothing for this word.
+                {mode === "antonyms" && data.synonyms.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setMode("synonyms")}
+                    className="ml-2 underline hover:text-foreground"
+                  >
+                    synonyms?
+                  </button>
+                )}
+                {mode === "synonyms" && data.related.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setMode("deeper")}
+                    className="ml-2 underline hover:text-foreground"
+                  >
+                    related?
+                  </button>
+                )}
+              </div>
             )}
           </>
         )}
