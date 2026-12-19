@@ -13,20 +13,32 @@ interface RhymeData {
   rhymes: string[];
   nearRhymes: string[];
   synonyms: string[];
+  antonyms: string[];
+  related: string[];
+  rawRelated: WordResult[];
 }
 
 interface WordResult {
   word: string;
   score: number;
   numSyllables?: number;
+  tags?: string[];
+}
+
+function extractFreq(tags?: string[]): number | undefined {
+  if (!tags) return undefined;
+  const freqTag = tags.find(t => t.startsWith("f:"));
+  if (!freqTag) return undefined;
+  const freq = parseFloat(freqTag.slice(2));
+  return isNaN(freq) ? undefined : freq;
 }
 
 async function fetchWords(
   word: string,
-  rel: "rel_rhy" | "rel_nry" | "rel_syn" | "ml"
+  rel: "rel_rhy" | "rel_nry" | "rel_syn" | "rel_ant" | "ml"
 ): Promise<WordResult[]> {
   const res = await fetch(
-    `https://api.datamuse.com/words?${rel}=${encodeURIComponent(word)}&max=40`
+    `https://api.datamuse.com/words?${rel}=${encodeURIComponent(word)}&max=40&md=f`
   );
   if (!res.ok) throw new Error("no connection");
   return res.json();
@@ -63,17 +75,54 @@ function filterAndRank(
     .map((r) => r.word);
 }
 
+function filterByFreqAndSyllables(
+  results: WordResult[],
+  minSyllables: number,
+  maxFreq: number,
+  minFreq: number
+): string[] {
+  const seen = new Set<string>();
+  return results
+    .filter((r) => {
+      const w = r.word.toLowerCase();
+      if (w.includes(" ")) return false;
+      if (STOP_WORDS.has(w)) return false;
+      if (seen.has(w)) return false;
+      seen.add(w);
+
+      const syllables = r.numSyllables ?? countSyllables(r.word);
+      if (syllables < minSyllables) return false;
+
+      const freq = extractFreq(r.tags);
+      if (freq === undefined) return false;
+      if (freq > maxFreq || freq < minFreq) return false;
+
+      return true;
+    })
+    .sort((a, b) => {
+      const freqA = extractFreq(a.tags)!;
+      const freqB = extractFreq(b.tags)!;
+      return freqA - freqB; // rarest first (lowest frequency first)
+    })
+    .map((r) => r.word);
+}
+
 async function fetchAll(word: string): Promise<RhymeData> {
   const targetSyllables = countSyllables(word);
-  const [rhymes, nearRhymes, synonyms] = await Promise.all([
+  const [rhymes, nearRhymes, synonyms, antonyms, related] = await Promise.all([
     fetchWords(word, "rel_rhy"),
     fetchWords(word, "rel_nry"),
+    fetchWords(word, "rel_syn"),
+    fetchWords(word, "rel_ant"),
     fetchWords(word, "ml"),
   ]);
   return {
     rhymes: filterAndRank(word, rhymes, targetSyllables),
     nearRhymes: filterAndRank(word, nearRhymes, targetSyllables),
     synonyms: filterAndRank(word, synonyms, targetSyllables),
+    antonyms: filterAndRank(word, antonyms, targetSyllables),
+    related: filterAndRank(word, related, targetSyllables),
+    rawRelated: related,
   };
 }
 
@@ -96,6 +145,7 @@ export function RhymePanel({
   const [data, setData] = useState<RhymeData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [mode, setMode] = useState("rhymes");
   const debounceRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const justOpenedRef = useRef(true);
@@ -163,33 +213,24 @@ export function RhymePanel({
     };
   }, [isOpen, onClose]);
 
-  function renderGroup(label: string, words: string[]) {
-    if (!words.length) return null;
-    return (
-      <div key={label} className="space-y-2">
-        <div className="text-[11px] text-muted-foreground font-medium tracking-wide uppercase">
-          {label}
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {words.map((w) => (
-            <button
-              key={w}
-              type="button"
-              onClick={() => {
-                onInsert(w);
-                onClose();
-              }}
-              className="text-sm text-foreground hover:text-primary transition-colors whitespace-nowrap"
-            >
-              {w}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
+  if (!isOpen) return null;
+
+  let currentList: string[] = [];
+  if (data) {
+    if (mode === "rhymes") currentList = data.rhymes;
+    else if (mode === "near") currentList = data.nearRhymes;
+    else if (mode === "synonyms") currentList = data.synonyms;
+    else if (mode === "antonyms") currentList = data.antonyms;
+    else if (mode === "deeper") currentList = filterByFreqAndSyllables(data.rawRelated, 2, 8, 0.05);
   }
 
-  if (!isOpen) return null;
+  const modeButtons = [
+    { label: "rhymes", key: "rhymes" },
+    { label: "near", key: "near" },
+    { label: "synonyms", key: "synonyms" },
+    { label: "antonyms", key: "antonyms" },
+    { label: "deeper", key: "deeper" },
+  ];
 
   return (
     <div
@@ -224,14 +265,52 @@ export function RhymePanel({
 
         {!loading && !error && data && (
           <>
-            {renderGroup("rhymes", data.rhymes)}
-            {renderGroup("near rhymes", data.nearRhymes)}
-            {renderGroup("similar meaning", data.synonyms)}
+            <div className="mt-3 flex gap-4 border-b border-border/40 pb-2">
+              {modeButtons.map(({ label, key }) => {
+                const isSelected = mode === label;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setMode(label)}
+                    className={
+                    label === mode
+                      ? "text-xs text-foreground border-b border-foreground/60 pb-0.5"
+                      : "text-xs text-muted-foreground"
+                  }
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {currentList.length > 0 ? (
+              <div className="mt-3 space-y-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {currentList.map((w) => (
+                    <button
+                      key={w}
+                      type="button"
+                      onClick={() => {
+                        onInsert(w);
+                        onClose();
+                      }}
+                      className="text-sm text-foreground hover:text-primary transition-colors whitespace-nowrap"
+                    >
+                      {w}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="mt-3 text-sm text-muted-foreground">nothing for this word.</div>
+            )}
           </>
         )}
 
-        {!loading && !error && data && !data.rhymes.length && !data.nearRhymes.length && !data.synonyms.length && (
-          <div className="mt-3 text-sm text-muted-foreground">no matches</div>
+        {!loading && !error && data && !data.rhymes.length && !data.nearRhymes.length && !data.synonyms.length && !data.antonyms.length && !data.related.length && (
+          <div className="mt-3 text-sm text-muted-foreground">nothing for this word.</div>
         )}
       </div>
     </div>
