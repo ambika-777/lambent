@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, ChevronDown, Minus, Plus, Star, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   MORE_MOODS,
@@ -55,7 +55,7 @@ export function EntryEditor({
   const [pendingMood, setPendingMood] = useState<{ value: string | null } | null>(null);
   const [startingNew, setStartingNew] = useState(false);
   const [doneSaving, setDoneSaving] = useState(false);
-  const [fontSize, setFontSize] = useFontSize();
+  const [fontSize] = useFontSize();
   const [showRhymePanel, setShowRhymePanel] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -373,39 +373,12 @@ export function EntryEditor({
                 </Button>
               ))}
 
-            <div className="rounded-md border border-border flex items-center gap-0">
-              <button
-                type="button"
-                onClick={() => setFontSize(Math.max(12, fontSize - 2))}
-                className="px-2 py-1 text-xs border-r border-border text-muted-foreground hover:text-foreground hover:bg-accent"
-                aria-label="Smaller text"
-              >
-                A−
-              </button>
-              <span
-                onClick={() => setFontSize(18)}
-                className="px-2 py-1 text-xs text-foreground cursor-pointer select-none hover:bg-accent"
-                role="button"
-                tabIndex={0}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setFontSize(18);
-                  }
-                }}
-              >
-                <span className="whitespace-nowrap">{fontSize} px</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setFontSize(Math.min(28, fontSize + 2))}
-                className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-accent"
-                aria-label="Larger text"
-              >
-                A+
-              </button>
-            </div>
-            <Button type="button" size="sm" onClick={handleDone} disabled={doneSaving}>
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleDone}
+              disabled={doneSaving}
+            >
               <Check className="h-4 w-4" />
               {doneSaving ? "Finishing…" : "Done"}
             </Button>
