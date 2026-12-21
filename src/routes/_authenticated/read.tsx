@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, PenLine } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { entriesQueryOptions, publicReadingsQueryOptions, type PublicReading } from "@/lib/entries";
 import { EntryCard } from "@/components/EntryCard";
+import { PublicReadingCard } from "@/components/PublicReadingCard";
 import { Button } from "@/components/ui/button";
 import { MobileNav } from "@/components/MobileNav";
 
@@ -92,26 +93,7 @@ function ReadPage() {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {publicReadings.map((reading) => (
-                <EntryCard
-                  key={reading.entry_id}
-                  entry={{
-                    id: reading.entry_id,
-                    user_id: reading.author_id,
-                    type: "reading" as const,
-                    title: reading.title,
-                    body: reading.body,
-                    mood: null,
-                    tags: [],
-                    is_favorite: false,
-                    is_draft: false,
-                    poet: reading.poet,
-                    source: reading.source,
-                    language: reading.language,
-                    created_at: reading.published_at,
-                    updated_at: reading.updated_at,
-                  }}
-                  isPublished
-                />
+                <PublicReadingCard key={reading.entry_id} reading={reading} />
               ))}
             </div>
           </section>

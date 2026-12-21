@@ -86,8 +86,8 @@ function ReadNewPage() {
     event.preventDefault();
     const id = await saveReading();
     if (id) {
-      toast.success("Reading saved.");
-      navigate({ to: `/read/${id}`, replace: true });
+      toast.success(t("Reading saved."));
+      navigate({ to: `/entry/${id}`, replace: true });
     }
   }
 
@@ -104,7 +104,7 @@ function ReadNewPage() {
     try {
       await publishReading(entryId);
       toast.success(t("Published"));
-      navigate({ to: "/read", replace: true });
+      navigate({ to: `/entry/${entryId}`, replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("Could not publish reading."));
     } finally {
@@ -119,7 +119,8 @@ function ReadNewPage() {
       <header className="border-b border-border/70">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
           <Link
-            to="/read"
+            to="/entry/$id"
+            params={{ id: entryId ?? "" }}
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />

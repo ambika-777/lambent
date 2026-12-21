@@ -82,6 +82,8 @@ function EntryDetailPage() {
   const [restoring, setRestoring] = useState<string | null>(null);
   const [isPublished, setIsPublished] = useState(false);
   const [isOwnEntry, setIsOwnEntry] = useState(true);
+  const [publishConfirm, setPublishConfirm] = useState(false);
+  const [publishAuthorName, setPublishAuthorName] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -96,6 +98,8 @@ function EntryDetailPage() {
       if (current.type === "reading") {
         const published = await isEntryPublished(current.id);
         setIsPublished(published);
+        const name = user?.user_metadata?.["full_name"] ?? null;
+        setPublishAuthorName(name);
       }
     }
     check();
@@ -115,7 +119,7 @@ function EntryDetailPage() {
 
   async function handleDone(draft: EntryDraft) {
     await handleSave({ ...draft, is_draft: false });
-    navigate({ to: "/", replace: true });
+    navigate({ to: `/entry/${id}`, replace: true });
   }
 
   async function handleStartNew(draft: EntryDraft, nextMood: string | null) {
@@ -253,13 +257,7 @@ function EntryDetailPage() {
                       toast.error(err instanceof Error ? err.message : t("Could not unpublish reading."));
                     });
                   } else {
-                    publishReading(entry.id).then(() => {
-                      setIsPublished(true);
-                      toast.success(t("Published"));
-                      queryClient.invalidateQueries({ queryKey: ["public_readings"] });
-                    }).catch((err) => {
-                      toast.error(err instanceof Error ? err.message : t("Could not publish reading."));
-                    });
+                    setPublishConfirm(true);
                   }
                 }}
               >
@@ -370,6 +368,51 @@ function EntryDetailPage() {
           </div>
         )}
       </article>
+
+      {publishConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="publish-confirm-title"
+            className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
+          >
+            <h2 id="publish-confirm-title" className="text-2xl font-medium">
+              {t("Make this public?")}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {t("Anyone with an account will be able to read this. You can take it back down any time.")}
+            </p>
+            <p className="mt-4 text-sm text-foreground">
+              {t("Published as:")} {publishAuthorName ?? t("Anonymous")}
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setPublishConfirm(false)}
+              >
+                {t("Not yet")}
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  setPublishConfirm(false);
+                  publishReading(entry.id).then(() => {
+                    setIsPublished(true);
+                    toast.success(t("Published"));
+                    queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+                  }).catch((err) => {
+                    toast.error(err instanceof Error ? err.message : t("Could not publish reading."));
+                  });
+                }}
+              >
+                {t("Yes, publish")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

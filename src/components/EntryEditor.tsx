@@ -358,7 +358,8 @@ export function EntryEditor({
       <header className="sticky top-0 z-10 border-b border-border/70 bg-background/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
           <Link
-            to="/"
+            to={entryId ? "/entry/$id" : "/"}
+            params={entryId ? { id: entryId } : {}}
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
