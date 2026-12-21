@@ -221,7 +221,7 @@ function SettingsPage() {
                 }
               >
                 <Icon className="h-3.5 w-3.5" />
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -249,7 +249,7 @@ function SettingsPage() {
               <span className="text-[10px] text-muted-foreground">28</span>
             </div>
             <div className="rounded-lg border border-border/80 bg-card p-4 font-reading transition-all duration-200" style={{ fontSize: `${fontSize}px` }} aria-live="polite">
-              The quick brown fox
+              {t("The quick brown fox")}
             </div>
           </div>
         </section>
@@ -284,9 +284,9 @@ function SettingsPage() {
         {/* Default language section */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-foreground">Default language</h2>
+            <h2 className="text-lg font-medium text-foreground">{t("Default language")}</h2>
           </div>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Default language">
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Default language")}>
             {LANGUAGES.map(({ value, label }) => (
               <button
                 key={value}
@@ -366,7 +366,7 @@ function SettingsPage() {
         {/* Account section */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-foreground">Account</h2>
+            <h2 className="text-lg font-medium text-foreground">{t("Account")}</h2>
           </div>
 
           {/* Password reset */}
@@ -375,14 +375,14 @@ function SettingsPage() {
               <div className="flex items-center gap-3">
                 <KeyRound className="h-5 w-5 text-muted-foreground shrink-0" />
                 <div>
-                  <p className="font-medium text-foreground">Password</p>
+                  <p className="font-medium text-foreground">{t("Password")}</p>
                   <p className="text-sm text-muted-foreground">
                     {user.email}
                   </p>
                 </div>
               </div>
               <Button size="sm" variant="outline" onClick={handleResetPassword}>
-                Email me a reset link
+                {t("Email me a reset link")}
               </Button>
             </div>
           </div>

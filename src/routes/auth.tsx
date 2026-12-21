@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { t } from "@/lib/i18n";
 
 type AuthMode = "signin" | "signup" | "forgot";
 
@@ -20,10 +21,10 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Sign in — Lambent" },
-      { name: "description", content: "Sign in to your private poetry and journal space." },
-      { property: "og:title", content: "Sign in — Lambent" },
-      { property: "og:description", content: "Sign in to your private poetry and journal space." },
+      { title: t("Sign in — Lambent") },
+      { name: "description", content: t("Sign in to your private poetry and journal space.") },
+      { property: "og:title", content: t("Sign in — Lambent") },
+      { property: "og:description", content: t("Sign in to your private poetry and journal space.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -61,7 +62,7 @@ function AuthPage() {
       options: { redirectTo: window.location.origin + "/auth" },
     });
     if (error) {
-      toast.error("Google sign-in didn't work. Please try again.");
+      toast.error(t("Google sign-in didn't work. Please try again."));
       return;
     }
     navigate({ to: safeRedirect(rawRedirect) as "/", replace: true });
@@ -71,11 +72,11 @@ function AuthPage() {
     e.preventDefault();
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      toast.error("Please enter your email address.");
+      toast.error(t("Please enter your email address."));
       return;
     }
     if (mode !== "forgot" && password.length < 6) {
-      toast.error("Password should be at least 6 characters.");
+      toast.error(t("Password should be at least 6 characters."));
       return;
     }
 
@@ -133,13 +134,13 @@ function AuthPage() {
                 alt="Lambent"
                 className="h-[28px] w-auto"
               />
-              <h1 className="text-4xl font-medium tracking-tight text-foreground">Lambent</h1>
+              <h1 className="text-4xl font-medium tracking-tight text-foreground">{t("Lambent")}</h1>
             </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Write how you feel. Never lose a poem.
+            {t("Write how you feel. Never lose a poem.")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground/80">
-            Private by default. Share only if you choose.
+            {t("Private by default. Share only if you choose.")}
           </p>
         </div>
 

@@ -266,7 +266,7 @@ export function EntryEditor({
         .catch((err) => {
           setSaveState("error");
           persistDraft();
-          toast.error(err instanceof Error ? err.message : "Could not save changes.");
+          toast.error(err instanceof Error ? err.message : t("Could not save changes."));
         });
     }, 700);
     saveTimerRef.current = timer;
@@ -317,7 +317,7 @@ export function EntryEditor({
       clearPersistedDraft();
     } catch (err) {
       setSaveState("error");
-      toast.error(err instanceof Error ? err.message : "Could not finish this piece.");
+      toast.error(err instanceof Error ? err.message : t("Could not finish this piece."));
     } finally {
       setDoneSaving(false);
     }
@@ -331,7 +331,7 @@ export function EntryEditor({
       await saveQueueRef.current.catch(() => undefined);
       await onStartNewPoem(currentDraft(), pendingMood.value);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not start a new poem.");
+      toast.error(err instanceof Error ? err.message : t("Could not start a new poem."));
       setStartingNew(false);
     }
   }
@@ -367,7 +367,7 @@ export function EntryEditor({
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="hidden sm:block text-xs text-muted-foreground transition-opacity duration-300" aria-live="polite">
-              {saveState === "saving" ? "Saving" : saveState === "saved" ? "Saved" : ""}
+              {saveState === "saving" ? t("Saving") : saveState === "saved" ? t("Saved") : ""}
             </span>
 
             <button
@@ -384,9 +384,9 @@ export function EntryEditor({
                 type="button"
                 onClick={() => setShowDevanagariKeyboard(true)}
                 className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
-                aria-label="Devanagari keyboard"
+                aria-label={t("Devanagari keyboard")}
               >
-                keyboard
+                {t("keyboard")}
               </button>
             )}
 
@@ -410,7 +410,7 @@ export function EntryEditor({
               type="button"
               variant="ghost"
               size="icon"
-              aria-label={isFavorite ? "Remove from favourites" : "Add to favourites"}
+              aria-label={isFavorite ? t("Remove from favourites") : t("Add to favourites")}
               onClick={() => setIsFavorite((prev) => !prev)}
             >
               <Star
@@ -454,12 +454,12 @@ export function EntryEditor({
               disabled={doneSaving}
             >
               <Check className="h-4 w-4" />
-              {doneSaving ? "Finishing…" : t("Done")}
+              {doneSaving ? t("Finishing…") : t("Done")}
             </Button>
           </div>
         </div>
         <span className="block px-5 pb-2 text-right text-[11px] text-muted-foreground sm:hidden" aria-live="polite">
-          {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : ""}
+          {saveState === "saving" ? t("Saving…") : saveState === "saved" ? t("Saved") : ""}
         </span>
       </header>
 
@@ -495,9 +495,29 @@ export function EntryEditor({
             type="text"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder={type === "poem" ? "Untitled poem…" : "Title for today…"}
-            className="w-full bg-transparent font-serif text-4xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-5xl"
+            placeholder={type === "poem" ? t("Untitled poem...") : t("Title for today…")}
+            className={
+              body.trim() && !title.trim()
+                ? "w-full bg-transparent font-serif text-sm text-foreground/70 placeholder:text-muted-foreground/40 focus:outline-none"
+                : "w-full bg-transparent font-serif text-4xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-5xl"
+            }
           />
+
+          <div className="mb-6 flex flex-wrap items-center gap-2">
+            {PRIMARY_MOODS.map(renderMood)}
+            <button
+              type="button"
+              aria-label={showMoreMoods ? t("Fewer moods") : t("More moods")}
+              aria-expanded={showMoreMoods}
+              onClick={() => setShowMoreMoods((open) => !open)}
+              className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`}
+              />
+            </button>
+            {showMoreMoods && MORE_MOODS.map(renderMood)}
+          </div>
 
           <textarea
             ref={textareaRef}
@@ -505,8 +525,8 @@ export function EntryEditor({
             onChange={handleBodyChange}
             placeholder={
               type === "poem"
-                ? "Begin a line, leave room for the quiet…"
-                : "Write whatever is on your mind today…"
+                ? t("Begin a line, leave room for the quiet...")
+                : t("Write whatever is on your mind today…")
             }
             rows={16}
             style={textareaStyle}
@@ -517,47 +537,31 @@ export function EntryEditor({
 
           <details className="mt-8 border border-border/70 rounded-lg">
             <summary className="flex items-center justify-between gap-2 cursor-pointer list-none font-medium text-foreground">
-              <span>Details</span>
+              <span>{t("Details")}</span>
               <span className="text-xs text-muted-foreground">
-                {type === "poem" ? t("Poem") : type === "journal" ? t("Journal") : "Reading"}{
-                  mood ? ` · ${mood}` : ""
+                {type === "poem" ? t("Poem") : type === "journal" ? t("Journal") : t("Reading")}{
+                  mood ? ` · ${t(mood)}` : ""
                 }
               </span>
             </summary>
             <div className="p-4 pt-2">
-              <div className="mb-4 flex flex-wrap items-center gap-2">
-                {type !== "reading" &&
-                  (["poem", "journal"] as const).map((kind) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      onClick={() => setType(kind)}
-                      className={
-                        type === kind
-                          ? "rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-primary-foreground"
-                          : "rounded-full bg-secondary px-3.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-                      }
-                    >
-                      {kind === "poem" ? t("Poem") : t("Journal")}
-                    </button>
-                  ))}
+              {type !== "reading" &&
+                (["poem", "journal"] as const).map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={() => setType(kind)}
+                    className={
+                      type === kind
+                        ? "rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-primary-foreground"
+                        : "rounded-full bg-secondary px-3.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                    }
+                  >
+                    {kind === "poem" ? t("Poem") : t("Journal")}
+                  </button>
+                ))}
 
-                <span className="mx-1 text-border">|</span>
-
-                {PRIMARY_MOODS.map(renderMood)}
-                <button
-                  type="button"
-                  aria-label={showMoreMoods ? "Fewer moods" : "More moods"}
-                  aria-expanded={showMoreMoods}
-                  onClick={() => setShowMoreMoods((open) => !open)}
-                  className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                >
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`}
-                  />
-                </button>
-                {showMoreMoods && MORE_MOODS.map(renderMood)}
-              </div>
+              <span className="mx-1 text-border">|</span>
 
               <div className="mt-4 flex items-center gap-2">
                 <label className="text-xs text-muted-foreground">{t("Language")}</label>
@@ -568,7 +572,7 @@ export function EntryEditor({
                 >
                   {LANGUAGES.map((l) => (
                     <option key={l.value} value={l.value}>
-                      {l.label}
+                      {t(l.label)}
                     </option>
                   ))}
                 </select>
@@ -583,7 +587,7 @@ export function EntryEditor({
                     #{tag}
                     <button
                       type="button"
-                      aria-label={`Remove tag ${tag}`}
+                      aria-label={`${t("Remove tag")} ${tag}`}
                       onClick={() => setTags(tags.filter((item) => item !== tag))}
                       className="text-muted-foreground hover:text-foreground"
                     >
@@ -602,7 +606,7 @@ export function EntryEditor({
                     }
                   }}
                   onBlur={addTag}
-                  placeholder="Add a tag…"
+                  placeholder={t("Add a tag…")}
                   className="w-28 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
                 />
               </div>
@@ -620,10 +624,10 @@ export function EntryEditor({
             className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
           >
             <h2 id="mood-choice-title" className="text-2xl font-medium">
-              A different feeling?
+              {t("A different feeling?")}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              This one already has a feeling. Want to take it somewhere new, or start fresh?
+              {t("This one already has a feeling. Want to take it somewhere new, or start fresh?")}
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button
@@ -632,7 +636,7 @@ export function EntryEditor({
                 disabled={startingNew}
                 onClick={handleStartNew}
               >
-                {startingNew ? "Saving…" : "Write a new one"}
+                {startingNew ? t("Saving…") : t("Write a new one")}
               </Button>
               <Button
                 type="button"
@@ -642,7 +646,7 @@ export function EntryEditor({
                   setPendingMood(null);
                 }}
               >
-                Stick with this one
+                {t("Stick with this one")}
               </Button>
               <Button
                 type="button"
@@ -651,7 +655,7 @@ export function EntryEditor({
                   setPendingMood(null);
                 }}
               >
-                Don't change
+                {t("Don't change")}
               </Button>
             </div>
           </div>

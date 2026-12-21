@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookOpen, PenLine } from "lucide-react";
 import { t } from "@/lib/i18n";
-import { entriesQueryOptions } from "@/lib/entries";
+import { entriesQueryOptions, publicReadingsQueryOptions, type PublicReading } from "@/lib/entries";
 import { EntryCard } from "@/components/EntryCard";
 import { Button } from "@/components/ui/button";
 import { MobileNav } from "@/components/MobileNav";
@@ -11,15 +11,15 @@ export const Route = createFileRoute("/_authenticated/read")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQueryOptions),
   head: () => ({
     meta: [
-      { title: "Read — Lambent" },
+      { title: t("Read — Lambent") },
       {
         name: "description",
-        content: "Poems you've collected to read, kept separate from your own writing.",
+        content: t("Poems you've collected to read, kept separate from your own writing."),
       },
-      { property: "og:title", content: "Read — Lambent" },
+      { property: "og:title", content: t("Read — Lambent") },
       {
         property: "og:description",
-        content: "Poems you've collected to read, kept separate from your own writing.",
+        content: t("Poems you've collected to read, kept separate from your own writing."),
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/_authenticated/read")({
 
 function ReadPage() {
   const { data: entries } = useSuspenseQuery(entriesQueryOptions);
+  const { data: publicReadings } = useSuspenseQuery(publicReadingsQueryOptions);
   const queryClient = useQueryClient();
 
   const readingEntries = entries.filter(
@@ -62,14 +63,14 @@ function ReadPage() {
           {t("Read")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {readingEntries.length} {readingEntries.length === 1 ? "reading" : "readings"}
+          {readingEntries.length} {t(readingEntries.length === 1 ? "reading" : "readings")}
         </p>
 
         {readingEntries.length === 0 ? (
           <div className="mt-10 rounded-lg border border-dashed border-border py-16 text-center">
-            <p className="font-serif text-2xl text-foreground">A fresh page is waiting.</p>
+            <p className="font-serif text-2xl text-foreground">{t("A fresh page is waiting.")}</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Finished readings will live here.
+              {t("Finished readings will live here.")}
             </p>
           </div>
         ) : (
@@ -78,6 +79,38 @@ function ReadPage() {
               <EntryCard key={entry.id} entry={entry} />
             ))}
           </div>
+        )}
+
+        {publicReadings && publicReadings.length > 0 && (
+          <section className="mt-16">
+            <h2 className="mt-4 mb-6 text-2xl font-medium tracking-tight text-foreground">
+              {t("Everyone's")}
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {publicReadings.map((reading) => (
+                <EntryCard
+                  key={reading.entry_id}
+                  entry={{
+                    id: reading.entry_id,
+                    user_id: reading.author_id,
+                    type: "reading" as const,
+                    title: reading.title,
+                    body: reading.body,
+                    mood: null,
+                    tags: [],
+                    is_favorite: false,
+                    is_draft: false,
+                    poet: reading.poet,
+                    source: reading.source,
+                    language: reading.language,
+                    created_at: reading.created_at,
+                    updated_at: reading.updated_at,
+                  }}
+                  isPublished
+                />
+              ))}
+            </div>
+          </section>
         )}
       </main>
       <MobileNav />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 const STOP_WORDS = new Set([
   "the", "a", "be", "it", "by", "my", "so", "go", "do", "to",
@@ -260,27 +261,27 @@ export function RhymePanel({
                 setError(false);
               }
             }}
-            placeholder="type a word to find rhymes…"
+            placeholder={t("type a word to find rhymes…")}
             className="min-w-0 flex-1 border-b border-border/60 bg-transparent py-1.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-foreground/60 focus:outline-none"
-            aria-label="Type a word to find rhymes"
+            aria-label={t("Type a word to find rhymes")}
             autoFocus
           />
           <button
             type="button"
             onClick={onClose}
             className="p-1 text-muted-foreground hover:text-foreground hover:bg-accent rounded"
-            aria-label="Close rhyme panel"
+            aria-label={t("Close rhyme panel")}
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {loading && (
-          <div className="mt-3 text-sm text-muted-foreground">loading…</div>
+          <div className="mt-3 text-sm text-muted-foreground">{t("loading…")}</div>
         )}
 
         {error && (
-          <div className="mt-3 text-sm text-muted-foreground">no connection</div>
+          <div className="mt-3 text-sm text-muted-foreground">{t("no connection")}</div>
         )}
 
         {!loading && !error && data && (
@@ -299,7 +300,7 @@ export function RhymePanel({
                       : "text-xs text-muted-foreground"
                   }
                   >
-                    {label}
+                    {t(label)}
                   </button>
                 );
               })}
@@ -323,14 +324,14 @@ export function RhymePanel({
               </div>
             ) : (
               <div className="mt-3 text-sm text-muted-foreground">
-                nothing for this word.
+                {t("nothing for this word.")}
                 {mode === "antonyms" && data.synonyms.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setMode("synonyms")}
                     className="ml-2 underline hover:text-foreground"
                   >
-                    synonyms?
+                    {t("synonyms?")}
                   </button>
                 )}
                 {mode === "synonyms" && data.related.length > 0 && (
@@ -339,7 +340,7 @@ export function RhymePanel({
                     onClick={() => setMode("deeper")}
                     className="ml-2 underline hover:text-foreground"
                   >
-                    related?
+                    {t("related?")}
                   </button>
                 )}
               </div>
@@ -348,7 +349,7 @@ export function RhymePanel({
         )}
 
         {!loading && !error && data && !data.rhymes.length && !data.nearRhymes.length && !data.synonyms.length && !data.antonyms.length && !data.related.length && (
-          <div className="mt-3 text-sm text-muted-foreground">nothing for this word.</div>
+          <div className="mt-3 text-sm text-muted-foreground">{t("nothing for this word.")}</div>
         )}
       </div>
     </div>

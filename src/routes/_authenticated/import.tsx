@@ -4,13 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { t } from "@/lib/i18n";
+
 export const Route = createFileRoute("/_authenticated/import")({
   head: () => ({
     meta: [
-      { title: "Import Poems — Lambent" },
-      { name: "description", content: "Import poems from text into Lambent." },
-      { property: "og:title", content: "Import Poems — Lambent" },
-      { property: "og:description", content: "Import poems from text into Lambent." },
+      { title: t("Import Poems — Lambent") },
+      { name: "description", content: t("Import poems from text into Lambent.") },
+      { property: "og:title", content: t("Import Poems — Lambent") },
+      { property: "og:description", content: t("Import poems from text into Lambent.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -81,7 +83,7 @@ function ImportPage() {
 
   const handleImport = async () => {
     if (!user) {
-      toast.error("Please sign in to import poems.");
+      toast.error(t("Please sign in to import poems."));
       return;
     }
 
@@ -91,7 +93,7 @@ function ImportPage() {
     );
 
     if (validBlocks.length === 0) {
-      toast.error("Please check your text format. Each block should have a title and body separated by '---'.");
+      toast.error(t("Please check your text format. Each block should have a title and body separated by '---'."));
       return;
     }
 
@@ -121,7 +123,7 @@ function ImportPage() {
       setBlocks([]);
       setBlockCount(0);
 
-      toast.success(`${data.length} poems imported successfully`);
+      toast.success(`${data.length} ${t("poems imported successfully")}`);
     } catch (err: any) {
       console.error("Import error:", err);
       toast.error(err.message || "Unknown error occurred");
@@ -138,12 +140,12 @@ function ImportPage() {
         <div className="mb-8 text-center">
           <nav className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start">
             <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
-              ← Back to Lambent
+              {t("← Back to Lambent")}
             </Link>
           </nav>
-          <h1 className="text-3xl font-medium text-foreground mb-2">Import Poems</h1>
+          <h1 className="text-3xl font-medium text-foreground mb-2">{t("Import Poems")}</h1>
           <p className="text-sm text-muted-foreground">
-            Paste your poems below, separated by lines containing three dashes (---).
+            {t("Paste your poems below, separated by lines containing three dashes (---).")}
           </p>
         </div>
 

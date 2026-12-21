@@ -1,16 +1,21 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { ArrowLeft, Pencil, Star } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ArrowLeft, Globe, Pencil, Star } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import {
   deleteEntry,
   entryQueryOptions,
+  entryTitle,
   formatEntryDate,
   getEntryVersions,
+  isEntryPublished,
+  publishReading,
   restoreEntryVersionFromFields,
   type EntryDraft,
   type EntryVersion,
+  unpublishReading,
   updateEntry,
 } from "@/lib/entries";
 import { EntryEditor } from "@/components/EntryEditor";
@@ -24,13 +29,13 @@ export const Route = createFileRoute("/_authenticated/entry/$id")({
     return entry;
   },
   head: ({ loaderData }) => {
-    const title = loaderData?.title ? `${loaderData.title} — Lambent` : "Notebook page — Lambent";
+    const title = loaderData ? entryTitle(loaderData) : "";
     return {
       meta: [
-        { title },
-        { name: "description", content: "A private poem or journal entry in Lambent." },
+        { title: title ? `${title} — ${t("Lambent")}` : `${t("Notebook page")} — ${t("Lambent")}` },
+        { name: "description", content: t("A private poem or journal entry in Lambent.") },
         { property: "og:title", content: title },
-        { property: "og:description", content: "A private poem or journal entry in Lambent." },
+        { property: "og:description", content: t("A private poem or journal entry in Lambent.") },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
       ],
@@ -39,12 +44,12 @@ export const Route = createFileRoute("/_authenticated/entry/$id")({
   errorComponent: ({ error }) => (
     <div className="flex min-h-screen items-center justify-center bg-background px-6 text-center">
       <div>
-        <h1 className="text-2xl font-medium text-foreground">Couldn't open this page</h1>
+        <h1 className="text-2xl font-medium text-foreground">{t("Couldn't open this page")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {error instanceof Error ? error.message : "Something went wrong."}
+          {error instanceof Error ? error.message : t("Something went wrong.")}
         </p>
         <Button asChild variant="secondary" className="mt-5">
-          <Link to="/">Back to library</Link>
+          <Link to="/">{t("Back to library")}</Link>
         </Button>
       </div>
     </div>
@@ -52,12 +57,12 @@ export const Route = createFileRoute("/_authenticated/entry/$id")({
   notFoundComponent: () => (
     <div className="flex min-h-screen items-center justify-center bg-background px-6 text-center">
       <div>
-        <h1 className="text-3xl font-medium text-foreground">Page not found</h1>
+        <h1 className="text-3xl font-medium text-foreground">{t("Page not found")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This piece may have been deleted.
+          {t("This piece may have been deleted.")}
         </p>
         <Button asChild variant="secondary" className="mt-5">
-          <Link to="/">Back to library</Link>
+          <Link to="/">{t("Back to library")}</Link>
         </Button>
       </div>
     </div>
@@ -75,6 +80,29 @@ function EntryDetailPage() {
   const [versions, setVersions] = useState<EntryVersion[]>([]);
   const [loadingVersions, setLoadingVersions] = useState(false);
   const [restoring, setRestoring] = useState<string | null>(null);
+  const [isPublished, setIsPublished] = useState(false);
+  const [isOwnEntry, setIsOwnEntry] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    async function check() {
+      const current = entry;
+      if (!current) return;
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!mounted) return;
+      setIsOwnEntry(!!user && user.id === current.user_id);
+      if (current.type === "reading") {
+        const published = await isEntryPublished(current.id);
+        setIsPublished(published);
+      }
+    }
+    check();
+    return () => {
+      mounted = false;
+    };
+  }, [entry]);
 
   if (!entry) return null;
 
@@ -102,10 +130,10 @@ function EntryDetailPage() {
     try {
       await deleteEntry(id);
       queryClient.invalidateQueries({ queryKey: ["entries"] });
-      toast.success("Entry deleted.");
+      toast.success(t("Entry deleted."));
       navigate({ to: "/", replace: true });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not delete entry.");
+      toast.error(err instanceof Error ? err.message : t("Could not delete entry."));
     }
   }
 
@@ -115,7 +143,7 @@ function EntryDetailPage() {
       const list = await getEntryVersions(id);
       setVersions(list);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not load previous versions.");
+      toast.error(err instanceof Error ? err.message : t("Could not load previous versions."));
     } finally {
       setLoadingVersions(false);
     }
@@ -127,10 +155,10 @@ function EntryDetailPage() {
       const updated = await restoreEntryVersionFromFields(version.entry_id, version.title, version.body);
       queryClient.setQueryData(["entries", id], updated);
       queryClient.invalidateQueries({ queryKey: ["entries"] });
-      toast.success("Restored previous version.");
+      toast.success(t("Restored previous version."));
       setVersionsOpen(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not restore that version.");
+      toast.error(err instanceof Error ? err.message : t("Could not restore that version."));
     } finally {
       setRestoring(null);
     }
@@ -175,19 +203,23 @@ function EntryDetailPage() {
           </Link>
 
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={entry.is_favorite ? "Remove from favourites" : "Add to favourites"}
-              onClick={() => handleSave({ is_favorite: !entry.is_favorite })}
-            >
-              <Star
-                className={
-                  entry.is_favorite ? "h-4 w-4 fill-star text-star" : "h-4 w-4 text-muted-foreground"
+            {isOwnEntry && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={
+                  entry.is_favorite ? t("Remove from favourites") : t("Add to favourites")
                 }
-              />
-            </Button>
+                onClick={() => handleSave({ is_favorite: !entry.is_favorite })}
+              >
+                <Star
+                  className={
+                    entry.is_favorite ? "h-4 w-4 fill-star text-star" : "h-4 w-4 text-muted-foreground"
+                  }
+                />
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -198,13 +230,47 @@ function EntryDetailPage() {
               }}
               disabled={loadingVersions || versionsOpen}
             >
-              Previous versions
+              {t("Previous versions")}
             </Button>
             {entry.type !== "reading" && (
               <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(true)}>
                 <Pencil className="h-3.5 w-3.5" />
-                Edit
+                {t("Edit")}
               </Button>
+            )}
+            {entry.type === "reading" && isOwnEntry && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (isPublished) {
+                    unpublishReading(entry.id).then(() => {
+                      setIsPublished(false);
+                      toast.success(t("Unpublished"));
+                      queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+                    }).catch((err) => {
+                      toast.error(err instanceof Error ? err.message : t("Could not unpublish reading."));
+                    });
+                  } else {
+                    publishReading(entry.id).then(() => {
+                      setIsPublished(true);
+                      toast.success(t("Published"));
+                      queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+                    }).catch((err) => {
+                      toast.error(err instanceof Error ? err.message : t("Could not publish reading."));
+                    });
+                  }
+                }}
+              >
+                {isPublished ? t("Unpublish") : t("Publish")}
+              </Button>
+            )}
+            {entry.type === "reading" && isPublished && !isOwnEntry && (
+              <span className="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] uppercase text-primary">
+                <Globe className="h-3 w-3" />
+                {t("Public")}
+              </span>
             )}
           </div>
         </div>
@@ -219,17 +285,17 @@ function EntryDetailPage() {
             className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg sm:p-8"
           >
             <h2 id="previous-versions-title" className="text-xl font-medium sm:text-2xl">
-              Previous versions
+              {t("Previous versions")}
             </h2>
             <p className="mt-3 text-sm text-muted-foreground">
               {versions.length === 0
-                ? "No previous versions yet."
-                : "Restore an earlier version of this piece."}
+                ? t("No previous versions yet.")
+                : t("Restore an earlier version of this piece.")}
             </p>
             {loadingVersions ? (
-              <p className="mt-4 text-sm text-muted-foreground">Loading…</p>
+              <p className="mt-4 text-sm text-muted-foreground">{t("Loading…")}</p>
             ) : versions.length === 0 ? (
-              <p className="mt-4 text-sm text-muted-foreground">No previous versions yet.</p>
+              <p className="mt-4 text-sm text-muted-foreground">{t("No previous versions yet.")}</p>
             ) : (
               <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto sm:max-h-[70vh]">
                 {versions.map((version) => (
@@ -242,7 +308,9 @@ function EntryDetailPage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{formatEntryDate(version.created_at)}</span>
-                      {restoring === version.id && <span className="text-[10px] text-muted-foreground">Restoring…</span>}
+                      {restoring === version.id && (
+                        <span className="text-[10px] text-muted-foreground">{t("Restoring…")}</span>
+                      )}
                     </div>
                     <p className="line-clamp-2 text-muted-foreground">{version.body}</p>
                   </button>
@@ -251,7 +319,7 @@ function EntryDetailPage() {
             )}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button type="button" variant="outline" onClick={() => setVersionsOpen(false)}>
-                Close
+                {t("Close")}
               </Button>
             </div>
           </div>
@@ -263,11 +331,11 @@ function EntryDetailPage() {
           {entry.type === "reading" ? t("Reading") : entry.type === "poem" ? t("Poem") : t("Journal")} ·
           {formatEntryDate(entry.created_at)}
           {entry.updated_at !== entry.created_at && ` · edited ${formatEntryDate(entry.updated_at)}`}
-          {entry.mood ? ` · ${entry.mood}` : ""}
+          {entry.mood ? ` · ${t(entry.mood)}` : ""}
         </p>
 
         <h1 className="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
-          {entry.title || (entry.type === "reading" ? "Untitled reading" : entry.type === "poem" ? "Untitled poem" : "Untitled entry")}
+          {entryTitle(entry) || (entry.type === "reading" ? t("Untitled reading") : entry.type === "poem" ? t("Untitled poem") : t("Untitled entry"))}
         </h1>
 
         <div
@@ -275,7 +343,7 @@ function EntryDetailPage() {
             entry.type === "reading" ? "poem-text" : entry.type === "poem" ? "poem-text" : "journal-text"
           }`}
         >
-          {entry.body || <span className="italic text-muted-foreground">Empty page.</span>}
+          {entry.body || <span className="italic text-muted-foreground">{t("Empty page.")}</span>}
         </div>
 
         {entry.type === "reading" && entry.poet && (
@@ -285,7 +353,7 @@ function EntryDetailPage() {
         )}
         {entry.type === "reading" && entry.source && (
           <p className="mt-1 text-sm text-muted-foreground sm:text-base">
-            Source: {entry.source}
+            {t("Source")}: {entry.source}
           </p>
         )}
 

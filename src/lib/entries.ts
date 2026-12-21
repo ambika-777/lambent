@@ -58,6 +58,19 @@ export const MORE_MOODS = [
 
 export const MOODS = [...PRIMARY_MOODS, ...MORE_MOODS] as const;
 
+// Display-only title: the entry's title when it has one, otherwise its first
+// non-empty line trimmed to about 40 characters with an ellipsis. Never writes
+// to the title column — the database keeps an empty title.
+export function entryTitle(entry: Entry): string {
+  if (entry.title.trim()) return entry.title;
+  const firstLine = entry.body
+    .split("\n")
+    .map((line) => line.trim())
+    .find((line) => line.length > 0);
+  if (!firstLine) return "";
+  return firstLine.length > 40 ? `${firstLine.slice(0, 40).trimEnd()}…` : firstLine;
+}
+
 export function entriesToText(entries: Entry[]): string {
   return entries
     .map((e) => {
@@ -227,4 +240,55 @@ export function formatMonthGroup(iso: string): string {
     month: "long",
     year: "numeric",
   }).format(new Date(iso));
+}
+
+export interface PublicReading {
+  id: string;
+  entry_id: string;
+  author_id: string;
+  author_name: string;
+  title: string;
+  body: string;
+  poet: string | null;
+  source: string | null;
+  language: Language;
+  created_at: string;
+  updated_at: string;
+}
+
+// The generated Supabase types only cover `entries` and `notebook_preferences`,
+// so the public_readings table is reached through a cast instead of editing the
+// auto-generated client types.
+const publicReadingsClient = supabase as any;
+
+export const publicReadingsQueryOptions = queryOptions({
+  queryKey: ["public_readings"],
+  queryFn: async (): Promise<PublicReading[]> => {
+    const { data, error } = await publicReadingsClient
+      .from("public_readings")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return (data ?? []) as unknown as PublicReading[];
+  },
+});
+
+export async function publishReading(entryId: string): Promise<void> {
+  const { error } = await publicReadingsClient.rpc("publish_reading", { p_entry_id: entryId });
+  if (error) throw error;
+}
+
+export async function unpublishReading(entryId: string): Promise<void> {
+  const { error } = await publicReadingsClient.rpc("unpublish_reading", { p_entry_id: entryId });
+  if (error) throw error;
+}
+
+export async function isEntryPublished(entryId: string): Promise<boolean> {
+  const { data, error } = await publicReadingsClient
+    .from("public_readings")
+    .select("id")
+    .eq("entry_id", entryId)
+    .maybeSingle();
+  if (error) return false;
+  return !!data;
 }

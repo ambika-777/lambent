@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Star } from "lucide-react";
+import { Star, Globe } from "lucide-react";
 import { toast } from "sonner";
-import { formatEntryDate, updateEntry, type Entry, LANGUAGES } from "@/lib/entries";
+import { entryTitle, formatEntryDate, updateEntry, type Entry, LANGUAGES } from "@/lib/entries";
 import { t } from "@/lib/i18n";
 
-export function EntryCard({ entry }: { entry: Entry }) {
+export function EntryCard({ entry, isPublished }: { entry: Entry; isPublished?: boolean }) {
   const queryClient = useQueryClient();
-  const preview = entry.body.split("\n").slice(0, 2).join("\n");
+  const lines = entry.body.split("\n");
+  const previewLines = entry.title.trim() ? lines.slice(0, 2) : lines.slice(1, 3);
+  const preview = previewLines.join("\n");
 
   const favoriteMutation = useMutation({
     mutationFn: () => updateEntry(entry.id, { is_favorite: !entry.is_favorite }),
@@ -15,7 +17,7 @@ export function EntryCard({ entry }: { entry: Entry }) {
       queryClient.setQueryData(["entries", updated.id], updated);
       queryClient.invalidateQueries({ queryKey: ["entries"] });
     },
-    onError: () => toast.error("Could not update favourite."),
+    onError: () => toast.error(t("Could not update favourite.")),
   });
 
   return (
@@ -28,18 +30,19 @@ export function EntryCard({ entry }: { entry: Entry }) {
             </span>
             {entry.language !== "en" && (
               <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-secondary-foreground">
-                {LANGUAGES.find((l) => l.value === entry.language)?.label ?? entry.language}
+                {t(LANGUAGES.find((l) => l.value === entry.language)?.label ?? entry.language)}
               </span>
             )}
-            {entry.is_draft && (
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-secondary-foreground">
-                {t("Draft")}
+            {isPublished && (
+              <span className="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] uppercase text-primary">
+                <Globe className="h-3 w-3" />
+                {t("Public")}
               </span>
             )}
           </div>
           <button
             type="button"
-            aria-label={entry.is_favorite ? "Remove from favourites" : "Add to favourites"}
+            aria-label={entry.is_favorite ? t("Remove from favourites") : t("Add to favourites")}
             onClick={() => favoriteMutation.mutate()}
             className="rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
           >
@@ -49,7 +52,7 @@ export function EntryCard({ entry }: { entry: Entry }) {
 
         <Link to="/entry/$id" params={{ id: entry.id }} className="mt-3 block">
           <h3 className="text-2xl font-medium text-foreground group-hover:text-primary">
-            {entry.title || (entry.type === "poem" ? "Untitled poem" : "Untitled entry")}
+            {entryTitle(entry)}
           </h3>
           {preview && (
             <p
@@ -66,7 +69,7 @@ export function EntryCard({ entry }: { entry: Entry }) {
       <div className="mt-5 border-t border-border/60 pt-3">
         {entry.mood && (
           <span className="mb-2 inline-flex rounded-full bg-accent px-2.5 py-0.5 text-[11px] capitalize text-accent-foreground">
-            {entry.mood}
+            {t(entry.mood)}
           </span>
         )}
         <p className="font-serif uppercase tracking-wide text-[11px] text-muted-foreground">

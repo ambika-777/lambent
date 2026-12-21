@@ -60,15 +60,15 @@ export const Route = createFileRoute("/_authenticated/")({
   errorComponent: ({ error }) => (
     <div className="flex min-h-screen items-center justify-center bg-background px-6 text-center">
       <div className="max-w-sm">
-        <h1 className="text-2xl font-medium text-foreground">Couldn't open your notebook</h1>
+        <h1 className="text-2xl font-medium text-foreground">{t("Couldn't open your notebook")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {error instanceof Error ? error.message : "Please try refreshing the page."}
+          {error instanceof Error ? error.message : t("Please try refreshing the page.")}
         </p>
       </div>
     </div>
   ),
   notFoundComponent: () => (
-    <div className="p-8 text-center text-sm text-muted-foreground">Notebook not found.</div>
+    <div className="p-8 text-center text-sm text-muted-foreground">{t("Notebook not found.")}</div>
   ),
   component: LibraryPage,
 });
@@ -200,7 +200,7 @@ function LibraryPage() {
             <Button asChild size="sm" className="px-2 sm:hidden">
               <Link to="/write/new" search={{ type: undefined, prompt: undefined, mood: undefined }}>
                 <PenLine className="h-4 w-4" />
-                <span className="inline">New piece</span>
+                <span className="inline">{t("New piece")}</span>
               </Link>
             </Button>
 
@@ -215,7 +215,7 @@ function LibraryPage() {
               <Button asChild size="sm" className="px-2">
                 <Link to="/import">
                   <Import className="h-4 w-4" />
-                  <span>Import</span>
+                  <span>{t("Import")}</span>
                 </Link>
               </Button>
               <Button type="button" variant="ghost" size="icon" aria-label={t("Sign out")} onClick={handleSignOut}>
@@ -228,9 +228,9 @@ function LibraryPage() {
 
       <main className="mx-auto max-w-4xl px-5 pb-20 sm:pb-0 sm:py-14">
         <section>
-          <p className="text-xs uppercase text-muted-foreground">Your space</p>
+          <p className="text-xs uppercase text-muted-foreground">{t("Your space")}</p>
           <h1 className="mt-3 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
-            Hello, {username}
+            {t("Hello")}, {username}
           </h1>
           <p className="mt-3 font-reading text-base italic text-muted-foreground">{quietLine}</p>
         </section>
@@ -243,9 +243,7 @@ function LibraryPage() {
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
                 {t("Poem")}
-                <span className="text-xs text-muted-foreground">
-                  {poemCount} {poemCount === 1 ? t("finished poem") : t("finished poems")}
-                </span>
+                <span className="text-xs text-muted-foreground">{poemCount} {t("poems")}</span>
               </h2>
             </div>
           </Link>
@@ -256,9 +254,7 @@ function LibraryPage() {
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
                 {t("Journal")}
-                <span className="text-xs text-muted-foreground">
-                  {journalCount} {journalCount === 1 ? t("finished entry") : t("finished entries")}
-                </span>
+                <span className="text-xs text-muted-foreground">{journalCount} {t("journal entries")}</span>
               </h2>
             </div>
           </Link>
@@ -294,7 +290,7 @@ function LibraryPage() {
                 <section className="mt-6 rounded-lg border border-border/80 bg-card px-6 py-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-xl">
-              <p className="text-xs uppercase text-muted-foreground">Today's prompt</p>
+              <p className="text-xs uppercase text-muted-foreground">{t("Today's prompt")}</p>
               <p className="mt-2 font-serif text-2xl italic text-foreground">{dailyPrompt}</p>
             </div>
             <div className="flex items-center gap-2">
@@ -302,14 +298,14 @@ function LibraryPage() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Another prompt"
+                aria-label={t("Another prompt")}
                 onClick={() => setPromptOffset((offset) => offset + 1)}
               >
                 <RefreshCw className="h-4 w-4 text-muted-foreground" />
               </Button>
               <Button asChild variant="secondary" size="sm">
                 <Link to="/write/new" search={{ type: "journal", prompt: dailyPrompt, mood: undefined }}>
-                  Write from this
+                  {t("Write from this")}
                 </Link>
               </Button>
             </div>
@@ -325,14 +321,14 @@ function LibraryPage() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search titles and text…"
+                  placeholder={t("Search titles and text...")}
                   className="pl-8 text-sm"
                 />
               </div>
               <Sheet>
                 <SheetTrigger asChild>
-                  <Button type="button" variant="outline" size="sm" aria-label="Filters">
-                    Filter
+                  <Button type="button" variant="outline" size="sm" aria-label={t("Filter")}>
+                    {t("Filter")}
                     {(tab !== "all" || moodFilter !== null || activeTag !== null) && (
                       <span className="absolute -top-1 -right-1 h-1.5 w-1.5 rounded-full bg-primary" />
                     )}
@@ -340,9 +336,9 @@ function LibraryPage() {
                 </SheetTrigger>
                 <SheetContent side="bottom" className="sm:side-right sm:w-96 max-h-[85vh] overflow-y-auto">
                   <SheetHeader>
-                <SheetTitle>Filter</SheetTitle>
+                <SheetTitle>{t("Filter")}</SheetTitle>
                 <SheetDescription>
-                  Narrow your library by type, mood, and tags.
+                  {t("Narrow your library by type, mood, and tags.")}
                 </SheetDescription>
               </SheetHeader>
               <div className="space-y-6">
@@ -351,11 +347,11 @@ function LibraryPage() {
                   <div className="flex flex-wrap gap-1.5">
                     {(
                       [
-                        { id: "all", label: t("Home") },
-                        { id: "poem", label: t("Poem") + "s" },
-                        { id: "journal", label: t("Journal") },
-                        { id: "favorites", label: "Favourites" },
-                        { id: "drafts", label: t("Draft") + "s" },
+                        { id: "all", label: t("all") },
+                        { id: "poem", label: t("poems") },
+                        { id: "journal", label: t("journals") },
+                        { id: "favorites", label: t("Favourites") },
+                        { id: "drafts", label: t("drafts") },
                       ] as const
                     ).map((item) => (
                       <button
@@ -396,7 +392,7 @@ function LibraryPage() {
                     ))}
                     <button
                       type="button"
-                      aria-label={showMoreMoods ? "Fewer mood filters" : "More mood filters"}
+                      aria-label={showMoreMoods ? t("Fewer mood filters") : t("More mood filters")}
                       aria-expanded={showMoreMoods}
                       onClick={() => setShowMoreMoods((open) => !open)}
                       className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -407,7 +403,7 @@ function LibraryPage() {
                       MORE_MOODS.map((mood) => (
                         <MoodFilterButton
                           key={mood.value}
-                          label={mood.label}
+                          label={t(mood.label)}
                           selected={moodFilter === mood.value}
                           onClick={() => setMoodFilter(mood.value)}
                         />
@@ -417,7 +413,7 @@ function LibraryPage() {
 
                 {allTags.length > 0 && (
                   <div>
-                    <p className="mb-2 text-xs uppercase text-muted-foreground">Tags</p>
+                    <p className="mb-2 text-xs uppercase text-muted-foreground">{t("Tags")}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {activeTag && (
                         <button
@@ -425,7 +421,7 @@ function LibraryPage() {
                           onClick={() => setActiveTag(null)}
                           className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
                         >
-                          Clear tag
+                          {t("Clear tag")}
                         </button>
                       )}
                       {allTags.map((tag) => (
@@ -462,12 +458,12 @@ function LibraryPage() {
         {filtered.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border py-16 text-center">
             <p className="font-serif text-2xl text-foreground">
-              {allEntries.length === 0 ? "Your finished pages will live here." : "No matching pages."}
+              {allEntries.length === 0 ? t("Your finished pages will live here.") : t("No matching pages.")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               {allEntries.length === 0
-                ? "Press Done when a piece is ready to join your library."
-                : "Try clearing the search or switching filters."}
+                ? t("Press Done when a piece is ready to join your library.")
+                : t("Try clearing the search or switching filters.")}
             </p>
           </div>
         ) : tab === "journal" ? (

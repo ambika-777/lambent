@@ -5,13 +5,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { t } from "@/lib/i18n";
 import { Select, SelectItem, SelectTrigger, SelectContent, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/welcome")({
   head: () => ({
     meta: [
-      { title: "Welcome — Lambent" },
-      { name: "description", content: "Tell us your name and writing type." },
+      { title: t("Welcome — Lambent") },
+      { name: "description", content: t("Tell us your name and writing type.") },
     ],
   }),
   component: WelcomePage,
@@ -33,7 +34,7 @@ function WelcomePage() {
 
   const handleContinue = async () => {
     if (!name.trim()) {
-      toast.error("Please enter your name.");
+      toast.error(t("Please enter your name."));
       return;
     }
     setSubmitting(true);
@@ -65,7 +66,7 @@ function WelcomePage() {
           </div>
           <h1 className="text-4xl font-medium tracking-tight text-foreground">Lambent</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Welcome to your notebook.
+            {t("Welcome to your notebook.")}
           </p>
         </div>
 

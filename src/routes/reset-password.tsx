@@ -6,14 +6,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Reset password — Lambent" },
-      { name: "description", content: "Set a new password for your Lambent notebook." },
-      { property: "og:title", content: "Reset password — Lambent" },
-      { property: "og:description", content: "Set a new password for your Lambent notebook." },
+      { title: t("Reset password — Lambent") },
+      { name: "description", content: t("Set a new password for your Lambent notebook.") },
+      { property: "og:title", content: t("Reset password — Lambent") },
+      { property: "og:description", content: t("Set a new password for your Lambent notebook.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -44,7 +45,7 @@ function ResetPasswordPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (password.length < 6) {
-      toast.error("Password should be at least 6 characters.");
+      toast.error(t("Password should be at least 6 characters."));
       return;
     }
     setSubmitting(true);
@@ -54,7 +55,7 @@ function ResetPasswordPage() {
         toast.error(error.message);
         return;
       }
-      toast.success("Password updated.");
+      toast.success(t("Password updated."));
       navigate({ to: "/", replace: true });
     } finally {
       setSubmitting(false);
