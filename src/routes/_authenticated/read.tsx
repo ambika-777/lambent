@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookOpen, PenLine } from "lucide-react";
+import { t } from "@/lib/i18n";
 import { entriesQueryOptions } from "@/lib/entries";
 import { EntryCard } from "@/components/EntryCard";
 import { Button } from "@/components/ui/button";
@@ -44,12 +45,12 @@ function ReadPage() {
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            Library
+            {t("Library")}
           </Link>
           <Button asChild size="sm">
             <Link to="/read/new">
               <PenLine className="h-4 w-4" />
-              Add a reading
+              {t("Add a reading")}
             </Link>
           </Button>
         </div>
@@ -58,7 +59,7 @@ function ReadPage() {
       <main className="mx-auto max-w-4xl px-5 pb-20 sm:pb-0 sm:py-14">
         <BookOpen className="h-6 w-6 text-primary" />
         <h1 className="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
-          Read
+          {t("Read")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {readingEntries.length} {readingEntries.length === 1 ? "reading" : "readings"}

@@ -5,12 +5,13 @@ import { entriesQueryOptions, formatMonthGroup, type EntryType } from "@/lib/ent
 import { EntryCard } from "@/components/EntryCard";
 import { Button } from "@/components/ui/button";
 import { MobileNav } from "@/components/MobileNav";
+import { t } from "@/lib/i18n";
 
 export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
   const { data: entries } = useSuspenseQuery(entriesQueryOptions);
   const matching = entries.filter((entry) => entry.type === type && !entry.is_draft);
   const isPoem = type === "poem";
-  const title = isPoem ? "Poems" : "Journal";
+  const title = isPoem ? t("Poem") : t("Journal");
   const Icon = isPoem ? Feather : BookOpen;
 
   const groups = new Map<string, typeof matching>();
@@ -30,7 +31,7 @@ export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            Home
+            {t("Home")}
           </Link>
           <Button asChild size="sm">
             <Link to="/write/new" search={{ type, prompt: undefined, mood: undefined }}>
@@ -47,7 +48,7 @@ export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
           {title}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {matching.length} {matching.length === 1 ? "finished piece" : "finished pieces"}
+          {matching.length} {matching.length === 1 ? t("finished piece") : t("finished pieces")}
         </p>
 
         {matching.length === 0 ? (

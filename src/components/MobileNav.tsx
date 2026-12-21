@@ -1,4 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { t } from "@/lib/i18n";
 import {
   BookOpen,
   Feather,
@@ -51,7 +52,7 @@ export function MobileNav() {
               className={`leading-none ${active ? "text-primary" : "text-muted-foreground"}`}
               aria-current={active ? "page" : undefined}
             >
-              {item.label}
+              {t(item.label)}
             </span>
           </Link>
         );

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatEntryDate, LANGUAGES, type Language } from "@/lib/entries";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/read_/new")({
   component: ReadNewPage,
@@ -80,7 +81,7 @@ function ReadNewPage() {
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            Read
+            {t("Read")}
           </Link>
         </div>
       </header>
@@ -89,14 +90,14 @@ function ReadNewPage() {
         <div className="mb-8 flex items-center gap-2">
           <BookOpen className="h-5 w-5 text-primary" />
           <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-            Add a reading
+            {t("Add a reading")}
           </h1>
         </div>
 
         <form onSubmit={handleSave} className="space-y-6">
           <div>
             <label className="block text-xs uppercase text-muted-foreground mb-2">
-              Title
+              {t("Title")}
             </label>
             <Input
               value={title}
@@ -108,7 +109,7 @@ function ReadNewPage() {
 
           <div>
             <label className="block text-xs uppercase text-muted-foreground mb-2">
-              Poem
+              {t("Poem")}
             </label>
             <Textarea
               value={body}
@@ -121,7 +122,7 @@ function ReadNewPage() {
 
           <div>
             <label className="block text-xs uppercase text-muted-foreground mb-2">
-              Poet
+              {t("Poet")}
             </label>
             <Input
               value={poet}
@@ -133,7 +134,7 @@ function ReadNewPage() {
 
           <div>
             <label className="block text-xs uppercase text-muted-foreground mb-2">
-              Source <span className="text-destructive">*</span>
+              {t("Source")} <span className="text-destructive">*</span>
             </label>
             <Input
               value={source}
@@ -148,7 +149,7 @@ function ReadNewPage() {
 
           <div>
             <label className="block text-xs uppercase text-muted-foreground mb-2">
-              Language
+              {t("Language")}
             </label>
             <select
               value={language}
@@ -169,7 +170,7 @@ function ReadNewPage() {
             disabled={isSaving}
             className="mt-4"
           >
-            {isSaving ? "Saving…" : "Save reading"}
+            {isSaving ? t("Saving…") : t("Save reading")}
           </Button>
         </form>
 

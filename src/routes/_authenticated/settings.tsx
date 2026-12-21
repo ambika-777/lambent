@@ -13,6 +13,7 @@ import { LANGUAGES, type Language } from "@/lib/entries";
 import { Slider } from "@/components/ui/slider";
 import { PAGE_STYLES, type PageStyle, DEFAULT_PAGE_STYLE, notebookPreferenceQueryOptions, savePageStyle } from "@/lib/notebook-preferences";
 import { entriesQueryOptions } from "@/lib/entries";
+import { t, writeUiLang, readUiLang, UiLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   loader: ({ context }) => context.queryClient.ensureQueryData(notebookPreferenceQueryOptions),
@@ -36,6 +37,7 @@ function SettingsPage() {
   const [theme, setTheme] = useTheme();
   const [fontSize, setFontSize] = useFontSize();
   const [language, setLanguage] = useLanguage();
+  const [uiLang, setUiLangState] = useState<UiLang>(readUiLang());
   const [pageStyle, setPageStyleState] = useState<PageStyle>(DEFAULT_PAGE_STYLE);
   const [displayName, setDisplayName] = useState("");
   const [saveNameStatus, setSaveNameStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -75,6 +77,17 @@ function SettingsPage() {
   const handlePageStyleChange = (style: PageStyle) => {
     setPageStyleState(style);
     savePageStyleMutation.mutate(style);
+  };
+
+  const handleUiLangChange = (lang: UiLang) => {
+    if (lang === "hi" || lang === "sa") {
+      toast.info(t("Coming soon"));
+      return;
+    }
+    writeUiLang(lang);
+    setUiLangState(lang);
+    // Force re-render of components using t()
+    window.location.reload();
   };
 
   const handleSaveName = async () => {
@@ -158,14 +171,14 @@ function SettingsPage() {
       </header>
 
       <main className="mx-auto max-w-2xl px-5 py-8 pb-24 sm:py-10 sm:pb-10">
-        <h1 className="text-3xl font-medium tracking-tight text-foreground mb-8">Settings</h1>
+        <h1 className="text-3xl font-medium tracking-tight text-foreground mb-8">{t("Settings")}</h1>
 
         {/* Appearance section */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-foreground">Appearance</h2>
+            <h2 className="text-lg font-medium text-foreground">{t("Appearance")}</h2>
           </div>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Theme">
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Appearance")}>
             {themeChips.map(({ value, label, icon: Icon }) => (
               <button
                 key={value}
@@ -180,7 +193,7 @@ function SettingsPage() {
                 }
               >
                 <Icon className="h-3.5 w-3.5" />
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -191,9 +204,9 @@ function SettingsPage() {
         {/* Page style section */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-foreground">Page style</h2>
+            <h2 className="text-lg font-medium text-foreground">{t("Page style")}</h2>
           </div>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Page style">
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Page style")}>
             {pageStyleChips.map(({ value, label, icon: Icon }) => (
               <button
                 key={value}
@@ -219,10 +232,10 @@ function SettingsPage() {
         {/* Text size section */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-foreground">Text size</h2>
+            <h2 className="text-lg font-medium text-foreground">{t("Text size")}</h2>
             <span className="text-sm font-medium text-foreground">{fontSize} px</span>
           </div>
-          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Text size">
+          <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("Text size")}>
             <div className="flex items-center gap-2">
               <span className="text-[10px] text-muted-foreground">12</span>
               <Slider
@@ -238,6 +251,31 @@ function SettingsPage() {
             <div className="rounded-lg border border-border/80 bg-card p-4 font-reading transition-all duration-200" style={{ fontSize: `${fontSize}px` }} aria-live="polite">
               The quick brown fox
             </div>
+          </div>
+        </section>
+
+        {/* Interface language section */}
+        <section className="mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-medium text-foreground">{t("Interface language")}</h2>
+          </div>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Interface language")}>
+            {(["en", "ne", "hi", "sa"] as UiLang[]).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                role="radio"
+                aria-checked={uiLang === lang}
+                onClick={() => handleUiLangChange(lang)}
+                className={
+                  uiLang === lang
+                    ? "rounded-full border border-primary/40 bg-accent px-3 py-1.5 text-xs font-medium text-foreground flex items-center gap-1.5"
+                    : "rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/50 flex items-center gap-1.5"
+                }
+              >
+                {t(lang === "en" ? "English" : lang === "ne" ? "Nepali" : "Coming soon")}
+              </button>
+            ))}
           </div>
         </section>
 
@@ -273,19 +311,19 @@ function SettingsPage() {
         {/* Your name section */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-foreground">Your name</h2>
+            <h2 className="text-lg font-medium text-foreground">{t("Your name")}</h2>
           </div>
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-3">
               <Label htmlFor="display-name" className="text-sm font-medium text-foreground w-20">
-                Name
+                {t("Your name")}
               </Label>
               <Input
                 id="display-name"
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Your name"
+                placeholder={t("Your name")}
                 className="flex-1"
               />
             </div>
@@ -296,7 +334,7 @@ function SettingsPage() {
               disabled={saveNameStatus === "saving" || displayName.trim() === ""}
               className="w-fit"
             >
-              {saveNameStatus === "saving" ? "Saving…" : saveNameStatus === "saved" ? "Saved" : "Save"}
+              {saveNameStatus === "saving" ? t("Save") : saveNameStatus === "saved" ? t("Done") : t("Save")}
             </Button>
           </div>
         </section>
@@ -306,11 +344,11 @@ function SettingsPage() {
         {/* Your writing section */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-foreground">Your writing</h2>
+            <h2 className="text-lg font-medium text-foreground">{t("Your writing")}</h2>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <p className="text-sm text-muted-foreground">
-              Download everything as a plain-text file.
+              {t("Download everything as a plain-text file.")}
             </p>
             <Button
               size="sm"
@@ -318,7 +356,7 @@ function SettingsPage() {
               onClick={handleExport}
               disabled={exportStatus === "exporting"}
             >
-              {exportStatus === "exporting" ? "Exporting…" : "Export all"}
+              {exportStatus === "exporting" ? t("Export all") + "…" : t("Export all")}
             </Button>
           </div>
         </section>
@@ -357,24 +395,24 @@ function SettingsPage() {
               <div className="flex items-center gap-3">
                 <LogOut className="h-5 w-5 text-muted-foreground shrink-0" />
                 <div>
-                  <p className="font-medium text-foreground">Sign out</p>
+                  <p className="font-medium text-foreground">{t("Sign out")}</p>
                   <p className="text-sm text-muted-foreground">
-                    You'll need to sign in again to access your notebook.
+                    {t("You'll need to sign in again to access your notebook.")}
                   </p>
                 </div>
               </div>
               {signOutConfirm ? (
                 <div className="flex gap-2">
                   <Button variant="destructive" size="sm" onClick={handleSignOut}>
-                    Yes, sign out
+                    {t("Sign out")}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => setSignOutConfirm(false)}>
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                 </div>
               ) : (
                 <Button variant="ghost" size="sm" onClick={() => setSignOutConfirm(true)}>
-                  Sign out
+                  {t("Sign out")}
                 </Button>
               )}
             </div>

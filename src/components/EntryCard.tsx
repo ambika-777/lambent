@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Star } from "lucide-react";
 import { toast } from "sonner";
 import { formatEntryDate, updateEntry, type Entry, LANGUAGES } from "@/lib/entries";
+import { t } from "@/lib/i18n";
 
 export function EntryCard({ entry }: { entry: Entry }) {
   const queryClient = useQueryClient();
@@ -23,7 +24,7 @@ export function EntryCard({ entry }: { entry: Entry }) {
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] uppercase text-muted-foreground">
-              {entry.type === "reading" ? "Reading" : entry.type === "poem" ? "Poem" : "Journal"}
+              {entry.type === "reading" ? t("Reading") : entry.type === "poem" ? t("Poem") : t("Journal")}
             </span>
             {entry.language !== "en" && (
               <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-secondary-foreground">
@@ -32,7 +33,7 @@ export function EntryCard({ entry }: { entry: Entry }) {
             )}
             {entry.is_draft && (
               <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-secondary-foreground">
-                Draft
+                {t("Draft")}
               </span>
             )}
           </div>

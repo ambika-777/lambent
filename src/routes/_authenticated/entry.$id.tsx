@@ -15,6 +15,7 @@ import {
 } from "@/lib/entries";
 import { EntryEditor } from "@/components/EntryEditor";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/entry/$id")({
   loader: async ({ context, params }) => {
@@ -170,7 +171,7 @@ function EntryDetailPage() {
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            Library
+            {t("Library")}
           </Link>
 
           <div className="flex items-center gap-2">
@@ -259,7 +260,7 @@ function EntryDetailPage() {
 
       <article className="mx-auto max-w-2xl px-5 py-14 sm:py-20">
         <p className="text-xs uppercase text-muted-foreground">
-          {entry.type === "reading" ? "Reading" : entry.type === "poem" ? "Poem" : "Journal"} ·
+          {entry.type === "reading" ? t("Reading") : entry.type === "poem" ? t("Poem") : t("Journal")} ·
           {formatEntryDate(entry.created_at)}
           {entry.updated_at !== entry.created_at && ` · edited ${formatEntryDate(entry.updated_at)}`}
           {entry.mood ? ` · ${entry.mood}` : ""}

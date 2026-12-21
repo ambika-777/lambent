@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { t } from "@/lib/i18n";
 import {
   DEFAULT_PAGE_STYLE,
   PAGE_STYLES,
@@ -28,9 +29,9 @@ export function PageStylePicker() {
   });
 
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-label="Page style">
+    <div className="flex flex-wrap items-center gap-2" aria-label={t("Page style")}>
       <span className="mr-1 text-xs text-muted-foreground">
-        Page style
+        {t("Page style")}
       </span>
       {PAGE_STYLES.map((style) => (
         <button

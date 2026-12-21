@@ -26,6 +26,7 @@ import { getDailyQuietLine, getWeeklyRememberedPoem } from "@/lib/home";
 import { EntryCard } from "@/components/EntryCard";
 import { PageStylePicker } from "@/components/PageStylePicker";
 import { MobileNav } from "@/components/MobileNav";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -208,7 +209,7 @@ function LibraryPage() {
               <Button asChild size="sm" className="px-2">
                 <Link to="/settings">
                   <Settings className="h-4 w-4" />
-                  <span>Settings</span>
+                  <span>{t("Settings")}</span>
                 </Link>
               </Button>
               <Button asChild size="sm" className="px-2">
@@ -217,7 +218,7 @@ function LibraryPage() {
                   <span>Import</span>
                 </Link>
               </Button>
-              <Button type="button" variant="ghost" size="icon" aria-label="Sign out" onClick={handleSignOut}>
+              <Button type="button" variant="ghost" size="icon" aria-label={t("Sign out")} onClick={handleSignOut}>
                 <LogOut className="h-4 w-4 text-muted-foreground" />
               </Button>
             </div>
@@ -241,9 +242,9 @@ function LibraryPage() {
           >
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
-                Poem
+                {t("Poem")}
                 <span className="text-xs text-muted-foreground">
-                  {poemCount} {poemCount === 1 ? "finished poem" : "finished poems"}
+                  {poemCount} {poemCount === 1 ? t("finished poem") : t("finished poems")}
                 </span>
               </h2>
             </div>
@@ -254,9 +255,9 @@ function LibraryPage() {
           >
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
-                Journal
+                {t("Journal")}
                 <span className="text-xs text-muted-foreground">
-                  {journalCount} {journalCount === 1 ? "finished entry" : "finished entries"}
+                  {journalCount} {journalCount === 1 ? t("finished entry") : t("finished entries")}
                 </span>
               </h2>
             </div>
@@ -268,9 +269,9 @@ function LibraryPage() {
           >
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
-                Drafts
+                {t("Draft")}
                 <span className="text-xs text-muted-foreground">
-                  {drafts.length} {drafts.length === 1 ? "draft" : "drafts"}
+                  {drafts.length} {drafts.length === 1 ? t("draft") : t("drafts")}
                 </span>
               </h2>
             </div>
@@ -281,9 +282,9 @@ function LibraryPage() {
           >
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
-                Read
+                {t("Read")}
                 <span className="text-xs text-muted-foreground">
-                  {readingEntries.length} {readingEntries.length === 1 ? "reading" : "readings"}
+                  {readingEntries.length} {readingEntries.length === 1 ? t("reading") : t("readings")}
                 </span>
               </h2>
             </div>
@@ -350,11 +351,11 @@ function LibraryPage() {
                   <div className="flex flex-wrap gap-1.5">
                     {(
                       [
-                        { id: "all", label: "All" },
-                        { id: "poem", label: "Poems" },
-                        { id: "journal", label: "Journal" },
+                        { id: "all", label: t("Home") },
+                        { id: "poem", label: t("Poem") + "s" },
+                        { id: "journal", label: t("Journal") },
                         { id: "favorites", label: "Favourites" },
-                        { id: "drafts", label: "Drafts" },
+                        { id: "drafts", label: t("Draft") + "s" },
                       ] as const
                     ).map((item) => (
                       <button
@@ -375,7 +376,7 @@ function LibraryPage() {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs uppercase text-muted-foreground">Mood</p>
+                  <p className="mb-2 text-xs uppercase text-muted-foreground">{t("Mood")}</p>
                   <div className="flex items-start gap-1.5 flex-wrap">
                     <button
                       type="button"
@@ -388,7 +389,7 @@ function LibraryPage() {
                     {PRIMARY_MOODS.map((mood) => (
                       <MoodFilterButton
                         key={mood.value}
-                        label={mood.label}
+                        label={t(mood.label)}
                         selected={moodFilter === mood.value}
                         onClick={() => setMoodFilter(mood.value)}
                       />
@@ -448,7 +449,7 @@ function LibraryPage() {
               <SheetFooter>
                 <SheetClose asChild>
                   <Button type="button" variant="outline" size="sm">
-                    Done
+                    {t("Done")}
                   </Button>
                 </SheetClose>
               </SheetFooter>

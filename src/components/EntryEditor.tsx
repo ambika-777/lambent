@@ -14,7 +14,10 @@ import {
 } from "@/lib/entries";
 import { Button } from "@/components/ui/button";
 import { useFontSize, readLanguage } from "@/lib/preferences";
+import { t } from "@/lib/i18n";
 import { RhymePanel } from "@/components/RhymePanel";
+import { DevanagariKeyboard } from "@/components/DevanagariKeyboard";
+import { shouldConvert, transliterateOnChange } from "@/lib/transliterate";
 
 interface EntryEditorProps {
   initial: EntryDraft & {
@@ -60,9 +63,37 @@ export function EntryEditor({
   const [doneSaving, setDoneSaving] = useState(false);
   const [fontSize] = useFontSize();
   const [showRhymePanel, setShowRhymePanel] = useState(false);
+  const [showDevanagariKeyboard, setShowDevanagariKeyboard] = useState(false);
+  const [showRoman, setShowRoman] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // Start index of the word currently being typed (null when no word is being
+  // typed or the word existed before this editing session).
+  const wordStartRef = useRef<number | null>(null);
 
   const textareaStyle = { fontSize: `${fontSize}px` };
+
+  // When Рoman mode is on, convert a word the moment the user types a space
+  // or punctuation after it. Only that word changes; everything already in
+  // the body is left alone. Turning the mode off stops conversions and leaves
+  // any Devanagari in place untouched.
+  function handleBodyChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
+    const next = event.target.value;
+    const prev = body;
+
+    if (showRoman && shouldConvert(language)) {
+      const result = transliterateOnChange(prev, next, wordStartRef);
+      if (result) {
+        setBody(result.value);
+        requestAnimationFrame(() => {
+          textareaRef.current?.focus();
+          textareaRef.current!.selectionStart = textareaRef.current!.selectionEnd = result.caret;
+        });
+        return;
+      }
+    }
+
+    setBody(next);
+  }
 
   const firstRender = useRef(true);
   const saveTimerRef = useRef<number | null>(null);
@@ -124,6 +155,18 @@ export function EntryEditor({
         textarea.focus();
       }, 0);
     }
+  }
+
+  function insertAtCursor(text: string) {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    const pos = textarea.selectionStart;
+    const newBody = body.slice(0, pos) + text + body.slice(pos);
+    setBody(newBody);
+    setTimeout(() => {
+      textarea.selectionStart = textarea.selectionEnd = pos + text.length;
+      textarea.focus();
+    }, 0);
   }
 
   function clearPendingTimer() {
@@ -305,7 +348,7 @@ export function EntryEditor({
             : "rounded-full border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
         }
       >
-        {m.label}
+        {t(m.label)}
       </button>
     );
   }
@@ -319,7 +362,7 @@ export function EntryEditor({
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            Library
+            {t("Library")}
           </Link>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -331,10 +374,37 @@ export function EntryEditor({
               type="button"
               onClick={() => setShowRhymePanel(true)}
               className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
-              aria-label="Find a word"
+              aria-label={t("find a word")}
             >
-              find a word
+              {t("find a word")}
             </button>
+
+            {(language === "ne" || language === "hi" || language === "sa") && (
+              <button
+                type="button"
+                onClick={() => setShowDevanagariKeyboard(true)}
+                className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                aria-label="Devanagari keyboard"
+              >
+                keyboard
+              </button>
+            )}
+
+            {(language === "ne" || language === "hi" || language === "sa") && (
+              <button
+                type="button"
+                onClick={() => setShowRoman((prev) => !prev)}
+                className={
+                  showRoman
+                    ? "text-xs font-medium text-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                    : "text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                }
+                aria-pressed={showRoman}
+                aria-label="रोमन"
+              >
+                रोमन
+              </button>
+            )}
 
             <Button
               type="button"
@@ -354,7 +424,7 @@ export function EntryEditor({
               (confirmDelete ? (
                 <div className="flex items-center gap-1">
                   <Button type="button" variant="destructive" size="sm" onClick={onDelete}>
-                    Delete
+                    {t("Delete")}
                   </Button>
                   <Button
                     type="button"
@@ -362,7 +432,7 @@ export function EntryEditor({
                     size="sm"
                     onClick={() => setConfirmDelete(false)}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                 </div>
               ) : (
@@ -370,7 +440,7 @@ export function EntryEditor({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Delete entry"
+                  aria-label={t("Delete entry")}
                   onClick={() => setConfirmDelete(true)}
                 >
                   <Trash2 className="h-4 w-4 text-muted-foreground" />
@@ -384,7 +454,7 @@ export function EntryEditor({
               disabled={doneSaving}
             >
               <Check className="h-4 w-4" />
-              {doneSaving ? "Finishing…" : "Done"}
+              {doneSaving ? "Finishing…" : t("Done")}
             </Button>
           </div>
         </div>
@@ -397,6 +467,26 @@ export function EntryEditor({
         isOpen={showRhymePanel}
         onClose={() => setShowRhymePanel(false)}
         onInsert={insertRhymedWord}
+      />
+
+      <DevanagariKeyboard
+        isOpen={showDevanagariKeyboard}
+        onClose={() => setShowDevanagariKeyboard(false)}
+        onInsert={insertAtCursor}
+        onBackspace={() => {
+            const textarea = textareaRef.current;
+            if (!textarea) return;
+            const pos = textarea.selectionStart;
+            if (pos > 0) {
+              const newBody = body.slice(0, pos - 1) + body.slice(pos);
+              setBody(newBody);
+              setTimeout(() => {
+                textarea.selectionStart = textarea.selectionEnd = pos - 1;
+                textarea.focus();
+              }, 0);
+            }
+        }}
+        onSpace={() => insertAtCursor(" ")}
       />
 
       <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
@@ -412,7 +502,7 @@ export function EntryEditor({
           <textarea
             ref={textareaRef}
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={handleBodyChange}
             placeholder={
               type === "poem"
                 ? "Begin a line, leave room for the quiet…"
@@ -429,7 +519,7 @@ export function EntryEditor({
             <summary className="flex items-center justify-between gap-2 cursor-pointer list-none font-medium text-foreground">
               <span>Details</span>
               <span className="text-xs text-muted-foreground">
-                {type === "poem" ? "Poem" : type === "journal" ? "Journal" : "Reading"}{
+                {type === "poem" ? t("Poem") : type === "journal" ? t("Journal") : "Reading"}{
                   mood ? ` · ${mood}` : ""
                 }
               </span>
@@ -448,7 +538,7 @@ export function EntryEditor({
                           : "rounded-full bg-secondary px-3.5 py-1 text-xs text-muted-foreground hover:text-foreground"
                       }
                     >
-                      {kind === "poem" ? "Poem" : "Journal"}
+                      {kind === "poem" ? t("Poem") : t("Journal")}
                     </button>
                   ))}
 
@@ -470,7 +560,7 @@ export function EntryEditor({
               </div>
 
               <div className="mt-4 flex items-center gap-2">
-                <label className="text-xs text-muted-foreground">Language</label>
+                <label className="text-xs text-muted-foreground">{t("Language")}</label>
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as Language)}
