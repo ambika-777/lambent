@@ -254,6 +254,7 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     "Read — Lambent": "Read — Lambent",
     "Poems you've collected to read, kept separate from your own writing.": "Poems you've collected to read, kept separate from your own writing.",
     "A private poem or journal entry in Lambent.": "A private poem or journal entry in Lambent.",
+    "Could not load public readings.": "Could not load public readings.",
   },
   ne: {
     "Library": "पुस्तकालय",
@@ -270,6 +271,7 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     "Unpublished": "हटाइयो",
     "Could not publish reading.": "पढाइ प्रकाशित गर्न सकिएन।",
     "Could not unpublish reading.": "पढाइ हटाउन सकिएन।",
+    "Could not load public readings.": "सार्वजनिक पढाइहरू लोड गर्न सकिएन।",
     "Write": "लेख्नुहोस्",
     "Read": "पढ्नुहोस्",
     "Settings": "सेटिङ",

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookOpen, PenLine } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { entriesQueryOptions, publicReadingsQueryOptions, type PublicReading } from "@/lib/entries";
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/read")({
 
 function ReadPage() {
   const { data: entries } = useSuspenseQuery(entriesQueryOptions);
-  const { data: publicReadings } = useSuspenseQuery(publicReadingsQueryOptions);
+  const { data: publicReadings, error: publicReadingsError } = useQuery(publicReadingsQueryOptions);
   const queryClient = useQueryClient();
 
   const readingEntries = entries.filter(
@@ -81,7 +81,11 @@ function ReadPage() {
           </div>
         )}
 
-        {publicReadings && publicReadings.length > 0 && (
+        {publicReadingsError ? (
+          <div className="mt-16 rounded-lg border border-destructive/50 bg-destructive/10 p-5 text-center">
+            <p className="text-sm text-destructive">{t("Could not load public readings.")}</p>
+          </div>
+        ) : publicReadings && publicReadings.length > 0 && (
           <section className="mt-16">
             <h2 className="mt-4 mb-6 text-2xl font-medium tracking-tight text-foreground">
               {t("Everyone's")}
@@ -103,7 +107,7 @@ function ReadPage() {
                     poet: reading.poet,
                     source: reading.source,
                     language: reading.language,
-                    created_at: reading.created_at,
+                    created_at: reading.published_at,
                     updated_at: reading.updated_at,
                   }}
                   isPublished

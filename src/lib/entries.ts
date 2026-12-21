@@ -252,7 +252,7 @@ export interface PublicReading {
   poet: string | null;
   source: string | null;
   language: Language;
-  created_at: string;
+  published_at: string;
   updated_at: string;
 }
 
@@ -267,7 +267,7 @@ export const publicReadingsQueryOptions = queryOptions({
     const { data, error } = await publicReadingsClient
       .from("public_readings")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("published_at", { ascending: false });
     if (error) throw error;
     return (data ?? []) as unknown as PublicReading[];
   },
