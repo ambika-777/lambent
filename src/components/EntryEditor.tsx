@@ -29,13 +29,13 @@ interface EntryEditorProps {
   onDone: (draft: EntryDraft) => Promise<void>;
   onStartNewPoem: (draft: EntryDraft, nextMood: string | null) => Promise<void>;
   onDelete?: () => Promise<void>;
+  isPublished?: boolean;
+  onPublish?: () => Promise<void>;
+  onUnpublish?: () => Promise<void>;
+  publishAuthorName?: string | null;
 }
 
 const LOCAL_STORAGE_KEY_PREFIX = "kavitara.draft.";
-
-function draftStorageKey(entryId?: string): string {
-  return `${LOCAL_STORAGE_KEY_PREFIX}${entryId || "new"}`;
-}
 
 export function EntryEditor({
   initial,
@@ -45,6 +45,10 @@ export function EntryEditor({
   onDone,
   onStartNewPoem,
   onDelete,
+  isPublished,
+  onPublish,
+  onUnpublish,
+  publishAuthorName,
 }: EntryEditorProps) {
   const [type, setType] = useState<EntryType>(initial.type);
   const [title, setTitle] = useState(initial.title);
@@ -67,13 +71,13 @@ export function EntryEditor({
   const [showRoman, setShowRoman] = useState(false);
   const [hasSelection, setHasSelection] = useState(false);
   const [promptDismissed, setPromptDismissed] = useState(false);
+  const [publishConfirm, setPublishConfirm] = useState(false);
+  const [privateConfirm, setPrivateConfirm] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  // Start index of the word currently being typed (null when no word is being
-  // typed or the word existed before this editing session).
   const wordStartRef = useRef<number | null>(null);
 
-  // The writing surface opens with the cursor in the body, ready for the
-  // first line.
   useEffect(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
@@ -83,10 +87,6 @@ export function EntryEditor({
     }
   }, []);
 
-  // When Рoman mode is on, convert a word the moment the user types a space
-  // or punctuation after it. Only that word changes; everything already in
-  // the body is left alone. Turning the mode off stops conversions and leaves
-  // any Devanagari in place untouched.
   function handleBodyChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
     const next = event.target.value;
     if (!promptDismissed && next !== body) {
@@ -110,7 +110,6 @@ export function EntryEditor({
     setBody(next);
   }
 
-  // The writing toolbar appears only while something is selected.
   function refreshSelection() {
     const textarea = textareaRef.current;
     if (!textarea) return;
@@ -130,8 +129,6 @@ export function EntryEditor({
     return `${LOCAL_STORAGE_KEY_PREFIX}${entryIdRef.current ?? "new"}`;
   }
 
-  // Keep localStorage key in sync when the entry id becomes known (e.g. after the
-  // first save of a new entry) and when the entryId prop changes.
   useEffect(() => {
     if (entryId !== undefined && entryId !== entryIdRef.current) {
       entryIdRef.current = entryId;
@@ -164,13 +161,11 @@ export function EntryEditor({
       const start = pos - matchedWord.length;
       const newBody = body.slice(0, start) + word + body.slice(pos);
       setBody(newBody);
-      // Move cursor after inserted word
       setTimeout(() => {
         textarea.selectionStart = textarea.selectionEnd = start + word.length;
         textarea.focus();
       }, 0);
     } else {
-      // No word to replace, just insert at cursor
       const newBody = body.slice(0, pos) + word + body.slice(pos);
       setBody(newBody);
       setTimeout(() => {
@@ -199,7 +194,6 @@ export function EntryEditor({
     }
   }
 
-  // Persist unsaved draft to localStorage keyed by entry id so it survives a reload.
   function persistDraft() {
     try {
       const key = draftStorageKey();
@@ -217,7 +211,7 @@ export function EntryEditor({
       });
       window.localStorage.setItem(key, payload);
     } catch {
-      // localStorage may be unavailable or quota-exceeded — best effort only.
+      // best effort
     }
   }
 
@@ -225,7 +219,7 @@ export function EntryEditor({
     try {
       window.localStorage.removeItem(draftStorageKey());
     } catch {
-      // best effort only
+      // best effort
     }
   }
 
@@ -251,8 +245,6 @@ export function EntryEditor({
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
-
-      // On first render, restore from localStorage if we have no initial body/title.
       const restored = restorePersistedDraft();
       if (
         restored &&
@@ -300,8 +292,6 @@ export function EntryEditor({
     };
   }, [type, title, body, mood, tags, isFavorite, initial.id, initial.is_draft]);
 
-  // Persist draft whenever it changes (off the autosave timer so the latest text
-  // is stored even if the save hasn't fired yet).
   useEffect(() => {
     if (firstRender.current) return;
     if (!title.trim() && !body.trim() && !initial.id) return;
@@ -322,7 +312,6 @@ export function EntryEditor({
     if (nextMood === mood) return;
 
     if (nextMood !== mood && (title.trim() || body.trim())) {
-      // Entry has content — save current entry and open a new empty entry with the new mood
       onStartNewPoem(currentDraft(), nextMood);
     } else {
       setMood(nextMood);
@@ -379,7 +368,7 @@ export function EntryEditor({
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-10 bg-background">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-3">
           <Link
             to={entryId ? "/entry/$id" : "/"}
             params={entryId ? { id: entryId } : {}}
@@ -393,6 +382,23 @@ export function EntryEditor({
             <span className="hidden sm:block text-xs text-muted-foreground transition-opacity duration-300" aria-live="polite">
               {saveState === "saving" ? t("Saving") : saveState === "saved" ? t("Saved") : ""}
             </span>
+
+            {type === "reading" && onPublish && onUnpublish && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (isPublished) {
+                    setPrivateConfirm(true);
+                  } else {
+                    setPublishConfirm(true);
+                  }
+                }}
+              >
+                {isPublished ? t("Make private") : t("Publish")}
+              </Button>
+            )}
 
             {hasSelection && (
               <>
@@ -491,31 +497,33 @@ export function EntryEditor({
         </span>
       </header>
 
-      <RhymePanel
-        isOpen={showRhymePanel}
-        onClose={() => setShowRhymePanel(false)}
-        onInsert={insertRhymedWord}
-      />
+      <div className="mx-auto max-w-2xl px-5">
+        <RhymePanel
+          isOpen={showRhymePanel}
+          onClose={() => setShowRhymePanel(false)}
+          onInsert={insertRhymedWord}
+        />
 
-      <DevanagariKeyboard
-        isOpen={showDevanagariKeyboard}
-        onClose={() => setShowDevanagariKeyboard(false)}
-        onInsert={insertAtCursor}
-        onBackspace={() => {
-          const textarea = textareaRef.current;
-          if (!textarea) return;
-          const pos = textarea.selectionStart;
-          if (pos > 0) {
-            const newBody = body.slice(0, pos - 1) + body.slice(pos);
-            setBody(newBody);
-            setTimeout(() => {
-              textarea.selectionStart = textarea.selectionEnd = pos - 1;
-              textarea.focus();
-            }, 0);
-          }
-        }}
-        onSpace={() => insertAtCursor(" ")}
-      />
+        <DevanagariKeyboard
+          isOpen={showDevanagariKeyboard}
+          onClose={() => setShowDevanagariKeyboard(false)}
+          onInsert={insertAtCursor}
+          onBackspace={() => {
+            const textarea = textareaRef.current;
+            if (!textarea) return;
+            const pos = textarea.selectionStart;
+            if (pos > 0) {
+              const newBody = body.slice(0, pos - 1) + body.slice(pos);
+              setBody(newBody);
+              setTimeout(() => {
+                textarea.selectionStart = textarea.selectionEnd = pos - 1;
+                textarea.focus();
+              }, 0);
+            }
+          }}
+          onSpace={() => insertAtCursor(" ")}
+        />
+      </div>
 
       <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
         <div className="mx-auto w-full max-w-[60ch]">
@@ -700,6 +708,97 @@ export function EntryEditor({
                 }}
               >
                 {t("Don't change")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {publishConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="publish-confirm-title"
+            className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
+          >
+            <h2 id="publish-confirm-title" className="text-2xl font-medium">
+              {t("Make this public?")}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {t("Anyone with an account will be able to read this. You can take it back down any time.")}
+            </p>
+            <p className="mt-4 text-sm text-foreground">
+              {t("Published as:")} {publishAuthorName ?? t("Anonymous")}
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={publishing}
+                onClick={() => setPublishConfirm(false)}
+              >
+                {t("Not yet")}
+              </Button>
+              <Button
+                type="button"
+                disabled={publishing}
+                onClick={async () => {
+                  if (!onPublish) return;
+                  setPublishing(true);
+                  try {
+                    await onPublish();
+                    setPublishConfirm(false);
+                  } finally {
+                    setPublishing(false);
+                  }
+                }}
+              >
+                {publishing ? t("Saving…") : t("Yes, publish")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {privateConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="private-confirm-title"
+            className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
+          >
+            <h2 id="private-confirm-title" className="text-2xl font-medium">
+              {t("Make your masterpiece private?")}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {t("It leaves Readings and only you can see it again. You can publish it again any time.")}
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={publishing}
+                onClick={() => setPrivateConfirm(false)}
+              >
+                {t("Keep it published")}
+              </Button>
+              <Button
+                type="button"
+                disabled={publishing}
+                onClick={async () => {
+                  if (!onUnpublish) return;
+                  setPublishing(true);
+                  try {
+                    await onUnpublish();
+                    setPrivateConfirm(false);
+                  } finally {
+                    setPublishing(false);
+                  }
+                }}
+              >
+                {publishing ? t("Saving…") : t("Make private")}
               </Button>
             </div>
           </div>

@@ -169,6 +169,30 @@ function EntryDetailPage() {
     }
   }
 
+  async function handlePublish() {
+    try {
+      await publishReading(entry.id);
+      setIsPublished(true);
+      toast.success(t("Published"));
+      queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("Could not publish reading."));
+      throw err;
+    }
+  }
+
+  async function handleUnpublish() {
+    try {
+      await unpublishReading(entry.id);
+      setIsPublished(false);
+      toast.success(t("Unpublished"));
+      queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("Could not unpublish reading."));
+      throw err;
+    }
+  }
+
   if (editing) {
     return (
       <EntryEditor
@@ -191,6 +215,10 @@ function EntryDetailPage() {
         onDone={handleDone}
         onStartNewPoem={handleStartNew}
         onDelete={handleDelete}
+        isPublished={isPublished}
+        onPublish={handlePublish}
+        onUnpublish={handleUnpublish}
+        publishAuthorName={publishAuthorName}
       />
     );
   }
