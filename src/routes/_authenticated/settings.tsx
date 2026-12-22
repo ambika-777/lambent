@@ -13,8 +13,8 @@ import {
   RotateCcw,
   Trash2,
   FileMinus,
+  AlertTriangle,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -33,6 +33,7 @@ import {
 import { entriesQueryOptions, deletedEntriesQueryOptions, updateEntry } from "@/lib/entries";
 import { t, writeUiLang, readUiLang, UiLang } from "@/lib/i18n";
 import { formatEntryDate } from "@/lib/entries";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   loader: ({ context }) => context.queryClient.ensureQueryData(notebookPreferenceQueryOptions),
@@ -64,6 +65,7 @@ function SettingsPage() {
   );
   const [exportStatus, setExportStatus] = useState<"idle" | "exporting">("idle");
   const [signOutConfirm, setSignOutConfirm] = useState(false);
+  const [pendingForeverDeleteId, setPendingForeverDeleteId] = useState<string | null>(null);
 
   const { data: preference } = useQuery(notebookPreferenceQueryOptions);
 
@@ -166,6 +168,28 @@ function SettingsPage() {
     } catch {
       toast.error("Could not send the password reset email.");
     }
+  };
+
+  const deleteForeverMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("entries").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["entries", "deleted"] });
+      toast.success("Entry permanently deleted");
+    },
+    onError: () => {
+      toast.error("Could not permanently delete entry");
+    },
+  });
+
+  const requestDeleteForever = (id: string) => setPendingForeverDeleteId(id);
+
+  const confirmDeleteForever = () => {
+    if (!pendingForeverDeleteId) return;
+    deleteForeverMutation.mutate(pendingForeverDeleteId);
+    setPendingForeverDeleteId(null);
   };
 
   const themeChips: {
@@ -413,7 +437,7 @@ function SettingsPage() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-medium text-foreground">{t("Recently deleted")}</h2>
           </div>
-          <RecentlyDeletedSection />
+          <RecentlyDeletedSection onRequestDeleteForever={requestDeleteForever} />
         </section>
 
         <Separator className="my-6" />
@@ -472,11 +496,53 @@ function SettingsPage() {
           </div>
         </section>
       </main>
+
+      {pendingForeverDeleteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-forever-title"
+            className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
+          >
+            <div className="flex items-center gap-3 text-destructive mb-4">
+              <AlertTriangle className="h-6 w-6 shrink-0" />
+              <h2 id="delete-forever-title" className="text-2xl font-medium">
+                {t("Delete this entry forever?")}
+              </h2>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {t("This permanently removes it from Recently deleted. This cannot be undone.")}
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setPendingForeverDeleteId(null)}
+              >
+                {t("Cancel")}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={confirmDeleteForever}
+                disabled={deleteForeverMutation.isPending}
+              >
+                {deleteForeverMutation.isPending ? t("Deleting…") : t("Delete forever")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function RecentlyDeletedSection() {
+function RecentlyDeletedSection({
+  onRequestDeleteForever,
+}: {
+  onRequestDeleteForever: (id: string) => void;
+}) {
   const queryClient = useQueryClient();
   const { data: deletedEntries } = useQuery(deletedEntriesQueryOptions);
 
@@ -491,20 +557,6 @@ function RecentlyDeletedSection() {
     },
     onError: () => {
       toast.error("Could not restore entry");
-    },
-  });
-
-  const deleteForeverMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("entries").delete().eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["entries", "deleted"] });
-      toast.success("Entry permanently deleted");
-    },
-    onError: () => {
-      toast.error("Could not permanently delete entry");
     },
   });
 
@@ -544,8 +596,7 @@ function RecentlyDeletedSection() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => deleteForeverMutation.mutate(entry.id)}
-              disabled={deleteForeverMutation.isPending}
+              onClick={() => onRequestDeleteForever(entry.id)}
               className="text-destructive hover:text-destructive hover:bg-destructive/10"
               title={t("Delete forever")}
             >

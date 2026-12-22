@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MOODS, type EntryDraft, type EntryType } from "@/lib/entries";
 import { createNewEntrySaver, defaultNewEntrySaverOptions } from "@/lib/new-entry-saver";
 import { EntryEditor } from "@/components/EntryEditor";
+import { t } from "@/lib/i18n";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/write/new")({
