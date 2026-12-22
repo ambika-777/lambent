@@ -327,6 +327,7 @@ export function EntryEditor({
       await onDone({ ...currentDraft(), is_draft: false });
       setSaveState("saved");
       clearPersistedDraft();
+      toast.success(t("Saved"));
     } catch (err) {
       setSaveState("error");
       toast.error(err instanceof Error ? err.message : t("Could not finish this piece."));
@@ -383,7 +384,7 @@ export function EntryEditor({
               {saveState === "saving" ? t("Saving") : saveState === "saved" ? t("Saved") : ""}
             </span>
 
-            {type === "reading" && onPublish && onUnpublish && (
+            {onPublish && onUnpublish && (
               <Button
                 type="button"
                 variant="outline"

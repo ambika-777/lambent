@@ -96,12 +96,10 @@ function EntryDetailPage() {
       } = await supabase.auth.getUser();
       if (!mounted) return;
       setIsOwnEntry(!!user && user.id === current.user_id);
-      if (current.type === "reading") {
-        const published = await isEntryPublished(current.id);
-        setIsPublished(published);
-        const name = user?.user_metadata?.["full_name"] ?? null;
-        setPublishAuthorName(name);
-      }
+      const published = await isEntryPublished(current.id);
+      setIsPublished(published);
+      const name = user?.user_metadata?.["full_name"] ?? null;
+      setPublishAuthorName(name);
     }
     check();
     return () => {
@@ -120,7 +118,7 @@ function EntryDetailPage() {
 
   async function handleDone(draft: EntryDraft) {
     await handleSave({ ...draft, is_draft: false });
-    navigate({ to: `/entry/${id}`, replace: true });
+    navigate({ to: "/", replace: true });
   }
 
   async function handleStartNew(draft: EntryDraft, nextMood: string | null) {

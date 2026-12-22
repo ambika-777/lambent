@@ -7,6 +7,7 @@ import {
   defaultNewEntrySaverOptions,
 } from "@/lib/new-entry-saver";
 import { EntryEditor } from "@/components/EntryEditor";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/write/new")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -88,6 +89,7 @@ function NewEntrySession({
 
   async function handleDone(draft: EntryDraft) {
     await saver.finish(draft);
+    toast.success(t("Saved"));
     onFinished();
   }
 
