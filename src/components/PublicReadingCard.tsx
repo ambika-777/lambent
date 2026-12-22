@@ -18,7 +18,7 @@ export function PublicReadingCard({ reading }: { reading: PublicReading }) {
           </div>
         </div>
 
-        <Link to="/entry/$id" params={{ id: reading.entry_id }} className="mt-3 block">
+        <Link to="/reading/$id" params={{ id: reading.entry_id }} className="mt-3 block">
           <h3 className="text-2xl font-medium text-foreground group-hover:text-primary">
             {reading.title}
           </h3>

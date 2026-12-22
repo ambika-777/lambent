@@ -19,7 +19,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Home", icon: Home },
   { to: "/write/new", label: "Write", icon: PenLine, search: { type: undefined, prompt: undefined, mood: undefined } },
-  { to: "/read", label: "Read", icon: BookOpen },
+  { to: "/read", label: "Readings", icon: BookOpen },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

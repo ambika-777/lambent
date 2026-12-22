@@ -278,7 +278,7 @@ function LibraryPage() {
           >
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
-                {t("Read")}
+                {t("Readings")}
                 <span className="text-xs text-muted-foreground">
                   {readingEntries.length} {readingEntries.length === 1 ? t("reading") : t("readings")}
                 </span>
@@ -461,7 +461,7 @@ function LibraryPage() {
                 : t("Try clearing the search or switching filters.")}
             </p>
             {allEntries.length === 0 && (
-              <Button asChild size="sm" type="button" onClick={() => navigate({ to: "/write/new" })}>
+              <Button asChild size="sm" type="button" onClick={() => navigate({ to: "/write/new", search: { type: undefined, prompt: undefined, mood: undefined } })}>
                 {t("Write your first piece")}
               </Button>
             )}

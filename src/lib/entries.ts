@@ -273,6 +273,20 @@ export const publicReadingsQueryOptions = queryOptions({
   },
 });
 
+export const publicReadingQueryOptions = (entryId: string) =>
+  queryOptions({
+    queryKey: ["public_readings", entryId],
+    queryFn: async (): Promise<PublicReading | null> => {
+      const { data, error } = await publicReadingsClient
+        .from("public_readings")
+        .select("*")
+        .eq("entry_id", entryId)
+        .maybeSingle();
+      if (error) throw error;
+      return data as PublicReading | null;
+    },
+  });
+
 export async function publishReading(entryId: string): Promise<void> {
   const { error } = await publicReadingsClient.rpc("publish_reading", { p_entry_id: entryId });
   if (error) throw error;

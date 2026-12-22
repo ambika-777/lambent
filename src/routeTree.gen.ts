@@ -19,6 +19,7 @@ import { Route as AuthenticatedPoemsRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedReadRouteImport } from './routes/_authenticated/read'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
+import { Route as ReadingIdRouteImport } from './routes/reading.$id'
 import { Route as AuthenticatedEntryIdRouteImport } from './routes/_authenticated/entry.$id'
 import { Route as AuthenticatedReadNewRouteImport } from './routes/_authenticated/read_.new'
 import { Route as AuthenticatedWriteNewRouteImport } from './routes/_authenticated/write.new'
@@ -72,6 +73,11 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ReadingIdRoute = ReadingIdRouteImport.update({
+  id: '/reading/$id',
+  path: '/reading/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedEntryIdRoute = AuthenticatedEntryIdRouteImport.update({
   id: '/entry/$id',
   path: '/entry/$id',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/read': typeof AuthenticatedReadRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/reading/$id': typeof ReadingIdRoute
   '/entry/$id': typeof AuthenticatedEntryIdRoute
   '/read/new': typeof AuthenticatedReadNewRoute
   '/write/new': typeof AuthenticatedWriteNewRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/read': typeof AuthenticatedReadRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/reading/$id': typeof ReadingIdRoute
   '/': typeof AuthenticatedIndexRoute
   '/entry/$id': typeof AuthenticatedEntryIdRoute
   '/read/new': typeof AuthenticatedReadNewRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/_authenticated/read': typeof AuthenticatedReadRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
+  '/reading/$id': typeof ReadingIdRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/entry/$id': typeof AuthenticatedEntryIdRoute
   '/_authenticated/read_/new': typeof AuthenticatedReadNewRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/read'
     | '/settings'
     | '/welcome'
+    | '/reading/$id'
     | '/entry/$id'
     | '/read/new'
     | '/write/new'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/read'
     | '/settings'
     | '/welcome'
+    | '/reading/$id'
     | '/'
     | '/entry/$id'
     | '/read/new'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/_authenticated/read'
     | '/_authenticated/settings'
     | '/_authenticated/welcome'
+    | '/reading/$id'
     | '/_authenticated/'
     | '/_authenticated/entry/$id'
     | '/_authenticated/read_/new'
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ReadingIdRoute: typeof ReadingIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -256,6 +269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/reading/$id': {
+      id: '/reading/$id'
+      path: '/reading/$id'
+      fullPath: '/reading/$id'
+      preLoaderRoute: typeof ReadingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/entry/$id': {
       id: '/_authenticated/entry/$id'
       path: '/entry/$id'
@@ -313,6 +333,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ReadingIdRoute: ReadingIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

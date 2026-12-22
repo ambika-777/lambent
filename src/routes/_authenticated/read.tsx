@@ -12,12 +12,12 @@ export const Route = createFileRoute("/_authenticated/read")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQueryOptions),
   head: () => ({
     meta: [
-      { title: t("Read — Kavitara") },
+      { title: t("Readings — Kavitara") },
       {
         name: "description",
         content: t("Poems you've collected to read, kept separate from your own writing."),
       },
-      { property: "og:title", content: t("Read — Kavitara") },
+      { property: "og:title", content: t("Readings — Kavitara") },
       {
         property: "og:description",
         content: t("Poems you've collected to read, kept separate from your own writing."),
@@ -61,7 +61,7 @@ function ReadPage() {
       <main className="mx-auto max-w-4xl px-5 pb-20 sm:pb-0 sm:py-14">
         <BookOpen className="h-6 w-6 text-primary" />
         <h1 className="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
-          {t("Read")}
+          {t("Readings")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {readingEntries.length} {t(readingEntries.length === 1 ? "reading" : "readings")}

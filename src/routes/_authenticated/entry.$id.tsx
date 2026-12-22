@@ -83,6 +83,7 @@ function EntryDetailPage() {
   const [isPublished, setIsPublished] = useState(false);
   const [isOwnEntry, setIsOwnEntry] = useState(true);
   const [publishConfirm, setPublishConfirm] = useState(false);
+  const [privateConfirm, setPrivateConfirm] = useState(false);
   const [publishAuthorName, setPublishAuthorName] = useState<string | null>(null);
 
   useEffect(() => {
@@ -249,19 +250,13 @@ function EntryDetailPage() {
                 size="sm"
                 onClick={() => {
                   if (isPublished) {
-                    unpublishReading(entry.id).then(() => {
-                      setIsPublished(false);
-                      toast.success(t("Unpublished"));
-                      queryClient.invalidateQueries({ queryKey: ["public_readings"] });
-                    }).catch((err) => {
-                      toast.error(err instanceof Error ? err.message : t("Could not unpublish reading."));
-                    });
+                    setPrivateConfirm(true);
                   } else {
                     setPublishConfirm(true);
                   }
                 }}
               >
-                {isPublished ? t("Unpublish") : t("Publish")}
+                {isPublished ? t("Make private") : t("Publish")}
               </Button>
             )}
             {entry.type === "reading" && isPublished && !isOwnEntry && (
@@ -402,12 +397,55 @@ function EntryDetailPage() {
                     setIsPublished(true);
                     toast.success(t("Published"));
                     queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+                    navigate({ to: `/reading/${entry.id}` });
                   }).catch((err) => {
                     toast.error(err instanceof Error ? err.message : t("Could not publish reading."));
                   });
                 }}
               >
                 {t("Yes, publish")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {privateConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="private-confirm-title"
+            className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
+          >
+            <h2 id="private-confirm-title" className="text-2xl font-medium">
+              {t("Make your masterpiece private?")}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {t("It leaves Readings and only you can see it again. You can publish it again any time.")}
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setPrivateConfirm(false)}
+              >
+                {t("Keep it published")}
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  setPrivateConfirm(false);
+                  unpublishReading(entry.id).then(() => {
+                    setIsPublished(false);
+                    toast.success(t("Unpublished"));
+                    queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+                  }).catch((err) => {
+                    toast.error(err instanceof Error ? err.message : t("Could not unpublish reading."));
+                  });
+                }}
+              >
+                {t("Make private")}
               </Button>
             </div>
           </div>

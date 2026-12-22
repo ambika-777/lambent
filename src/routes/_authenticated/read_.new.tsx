@@ -104,7 +104,7 @@ function ReadNewPage() {
     try {
       await publishReading(entryId);
       toast.success(t("Published"));
-      navigate({ to: `/entry/${entryId}`, replace: true });
+      navigate({ to: `/reading/${entryId}`, replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("Could not publish reading."));
     } finally {
@@ -124,7 +124,7 @@ function ReadNewPage() {
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            {t("Read")}
+            {t("Readings")}
           </Link>
         </div>
       </header>

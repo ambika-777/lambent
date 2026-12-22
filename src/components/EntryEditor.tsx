@@ -9,11 +9,10 @@ import {
   type Entry,
   type EntryDraft,
   type EntryType,
-  formatEntryDate,
   type Language,
 } from "@/lib/entries";
 import { Button } from "@/components/ui/button";
-import { useFontSize, readLanguage } from "@/lib/preferences";
+import { readLanguage } from "@/lib/preferences";
 import { t } from "@/lib/i18n";
 import { RhymePanel } from "@/components/RhymePanel";
 import { DevanagariKeyboard } from "@/components/DevanagariKeyboard";
@@ -25,6 +24,7 @@ interface EntryEditorProps {
     created_at?: string;
   };
   entryId?: string;
+  prompt?: string;
   onSave: (draft: EntryDraft) => Promise<Entry | void>;
   onDone: (draft: EntryDraft) => Promise<void>;
   onStartNewPoem: (draft: EntryDraft, nextMood: string | null) => Promise<void>;
@@ -40,6 +40,7 @@ function draftStorageKey(entryId?: string): string {
 export function EntryEditor({
   initial,
   entryId,
+  prompt,
   onSave,
   onDone,
   onStartNewPoem,
@@ -61,16 +62,26 @@ export function EntryEditor({
   const [pendingMood, setPendingMood] = useState<{ value: string | null } | null>(null);
   const [startingNew, setStartingNew] = useState(false);
   const [doneSaving, setDoneSaving] = useState(false);
-  const [fontSize] = useFontSize();
   const [showRhymePanel, setShowRhymePanel] = useState(false);
   const [showDevanagariKeyboard, setShowDevanagariKeyboard] = useState(false);
   const [showRoman, setShowRoman] = useState(false);
+  const [hasSelection, setHasSelection] = useState(false);
+  const [promptDismissed, setPromptDismissed] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // Start index of the word currently being typed (null when no word is being
   // typed or the word existed before this editing session).
   const wordStartRef = useRef<number | null>(null);
 
-  const textareaStyle = { fontSize: `${fontSize}px` };
+  // The writing surface opens with the cursor in the body, ready for the
+  // first line.
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.focus();
+    if (textarea.value.length === 0) {
+      textarea.setSelectionRange(0, 0);
+    }
+  }, []);
 
   // When Рoman mode is on, convert a word the moment the user types a space
   // or punctuation after it. Only that word changes; everything already in
@@ -78,6 +89,10 @@ export function EntryEditor({
   // any Devanagari in place untouched.
   function handleBodyChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
     const next = event.target.value;
+    if (!promptDismissed && next !== body) {
+      setPromptDismissed(true);
+    }
+
     const prev = body;
 
     if (showRoman && shouldConvert(language)) {
@@ -93,6 +108,14 @@ export function EntryEditor({
     }
 
     setBody(next);
+  }
+
+  // The writing toolbar appears only while something is selected.
+  function refreshSelection() {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    const selected = textarea.selectionStart !== textarea.selectionEnd;
+    setHasSelection((previous) => (previous === selected ? previous : selected));
   }
 
   const firstRender = useRef(true);
@@ -371,82 +394,86 @@ export function EntryEditor({
               {saveState === "saving" ? t("Saving") : saveState === "saved" ? t("Saved") : ""}
             </span>
 
-            <button
-              type="button"
-              onClick={() => setShowRhymePanel(true)}
-              className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
-              aria-label={t("find a word")}
-            >
-              {t("find a word")}
-            </button>
+            {hasSelection && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowRhymePanel(true)}
+                  className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                  aria-label={t("find a word")}
+                >
+                  {t("find a word")}
+                </button>
 
-            {(language === "ne" || language === "hi" || language === "sa") && (
-              <button
-                type="button"
-                onClick={() => setShowDevanagariKeyboard(true)}
-                className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
-                aria-label={t("Devanagari keyboard")}
-              >
-                {t("keyboard")}
-              </button>
-            )}
-
-            {(language === "ne" || language === "hi" || language === "sa") && (
-              <button
-                type="button"
-                onClick={() => setShowRoman((prev) => !prev)}
-                className={
-                  showRoman
-                    ? "text-xs font-medium text-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
-                    : "text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
-                }
-                aria-pressed={showRoman}
-                aria-label="रोमन"
-              >
-                रोमन
-              </button>
-            )}
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={isFavorite ? t("Remove from favourites") : t("Add to favourites")}
-              onClick={() => setIsFavorite((prev) => !prev)}
-            >
-              <Star
-                className={
-                  isFavorite ? "h-4 w-4 fill-star text-star" : "h-4 w-4 text-muted-foreground"
-                }
-              />
-            </Button>
-
-            {onDelete &&
-              (confirmDelete ? (
-                <div className="flex items-center gap-1">
-                  <Button type="button" variant="destructive" size="sm" onClick={onDelete}>
-                    {t("Delete")}
-                  </Button>
-                  <Button
+                {(language === "ne" || language === "hi" || language === "sa") && (
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setConfirmDelete(false)}
+                    onClick={() => setShowDevanagariKeyboard(true)}
+                    className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                    aria-label={t("Devanagari keyboard")}
                   >
-                    {t("Cancel")}
-                  </Button>
-                </div>
-              ) : (
+                    {t("keyboard")}
+                  </button>
+                )}
+
+                {(language === "ne" || language === "hi" || language === "sa") && (
+                  <button
+                    type="button"
+                    onClick={() => setShowRoman((prev) => !prev)}
+                    className={
+                      showRoman
+                        ? "text-xs font-medium text-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                        : "text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                    }
+                    aria-pressed={showRoman}
+                    aria-label="रोमन"
+                  >
+                    रोमन
+                  </button>
+                )}
+
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={t("Delete entry")}
-                  onClick={() => setConfirmDelete(true)}
+                  aria-label={isFavorite ? t("Remove from favourites") : t("Add to favourites")}
+                  onClick={() => setIsFavorite((prev) => !prev)}
                 >
-                  <Trash2 className="h-4 w-4 text-muted-foreground" />
+                  <Star
+                    className={
+                      isFavorite ? "h-4 w-4 fill-star text-star" : "h-4 w-4 text-muted-foreground"
+                    }
+                  />
                 </Button>
-              ))}
+
+                {onDelete &&
+                  (confirmDelete ? (
+                    <div className="flex items-center gap-1">
+                      <Button type="button" variant="destructive" size="sm" onClick={onDelete}>
+                        {t("Delete")}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setConfirmDelete(false)}
+                      >
+                        {t("Cancel")}
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("Delete entry")}
+                      onClick={() => setConfirmDelete(true)}
+                    >
+                      <Trash2 className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                  ))}
+              </>
+            )}
 
             <Button
               type="button"
@@ -475,96 +502,112 @@ export function EntryEditor({
         onClose={() => setShowDevanagariKeyboard(false)}
         onInsert={insertAtCursor}
         onBackspace={() => {
-            const textarea = textareaRef.current;
-            if (!textarea) return;
-            const pos = textarea.selectionStart;
-            if (pos > 0) {
-              const newBody = body.slice(0, pos - 1) + body.slice(pos);
-              setBody(newBody);
-              setTimeout(() => {
-                textarea.selectionStart = textarea.selectionEnd = pos - 1;
-                textarea.focus();
-              }, 0);
-            }
+          const textarea = textareaRef.current;
+          if (!textarea) return;
+          const pos = textarea.selectionStart;
+          if (pos > 0) {
+            const newBody = body.slice(0, pos - 1) + body.slice(pos);
+            setBody(newBody);
+            setTimeout(() => {
+              textarea.selectionStart = textarea.selectionEnd = pos - 1;
+              textarea.focus();
+            }, 0);
+          }
         }}
         onSpace={() => insertAtCursor(" ")}
       />
 
       <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
-        <div className="max-w-[65ch] mx-auto rounded-lg bg-card p-5">
-          <input
-            type="text"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder={type === "poem" ? t("Untitled poem...") : t("Title for today…")}
-            className={
-              body.trim() && !title.trim()
-                ? "w-full bg-transparent font-serif text-sm text-foreground/70 placeholder:text-muted-foreground/40 focus:outline-none"
-                : "w-full bg-transparent font-serif text-4xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-5xl"
-            }
-          />
+        <div className="mx-auto w-full max-w-[60ch]">
+          {(title.trim() || body.trim()) && (
+            <input
+              type="text"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder={t("Add a title…")}
+              aria-label={t("Title")}
+              className="mb-1 w-full bg-transparent font-serif text-sm text-foreground/70 placeholder:font-serif placeholder:text-muted-foreground/40 focus:outline-none"
+            />
+          )}
 
-          <div className="mb-6 flex flex-wrap items-center gap-2">
-            {PRIMARY_MOODS.map(renderMood)}
-            <button
-              type="button"
-              aria-label={showMoreMoods ? t("Fewer moods") : t("More moods")}
-              aria-expanded={showMoreMoods}
-              onClick={() => setShowMoreMoods((open) => !open)}
-              className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-            >
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`}
-              />
-            </button>
-            {showMoreMoods && MORE_MOODS.map(renderMood)}
-          </div>
+          {prompt && !promptDismissed && (
+            <div className="mb-1 select-none font-serif text-[19px] leading-[1.8] text-muted-foreground/70">
+              {prompt}
+            </div>
+          )}
 
           <textarea
             ref={textareaRef}
             value={body}
             onChange={handleBodyChange}
+            onSelect={refreshSelection}
+            onKeyUp={refreshSelection}
+            onMouseUp={refreshSelection}
+            onClick={refreshSelection}
             placeholder={
-              type === "poem"
-                ? t("Begin a line, leave room for the quiet...")
-                : t("Write whatever is on your mind today…")
+              prompt && !promptDismissed
+                ? ""
+                : type === "poem"
+                  ? t("Begin a line, leave room for the quiet...")
+                  : t("Write whatever is on your mind today…")
             }
             rows={16}
-            style={textareaStyle}
-            className={`mt-6 w-full resize-none bg-transparent text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-lg leading-1.9 ${
-              type === "poem" ? "poem-text" : "journal-text"
-            }`}
+            aria-label={type === "poem" ? t("Poem body") : t("Journal body")}
+            className="block w-full resize-none bg-transparent font-reading text-[19px] leading-[1.8] text-foreground placeholder:font-reading placeholder:text-muted-foreground/50 focus:outline-none"
           />
 
-          <details className="mt-8 rounded-lg">
-            <summary className="flex items-center justify-between gap-2 cursor-pointer list-none font-medium text-foreground">
+          <details className="mt-10 border-t border-border/70 pt-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm text-muted-foreground">
               <span>{t("Details")}</span>
-              <span className="text-xs text-muted-foreground">
-                {type === "poem" ? t("Poem") : type === "journal" ? t("Journal") : t("Reading")}{
-                  mood ? ` · ${t(mood)}` : ""
-                }
+              <span className="text-xs">
+                {type === "poem" ? t("Poem") : type === "journal" ? t("Journal") : t("Reading")}
+                {mood ? ` · ${t(mood)}` : ""}
               </span>
             </summary>
-            <div className="p-4 pt-2">
-              {type !== "reading" &&
-                (["poem", "journal"] as const).map((kind) => (
+            <div className="mt-4 space-y-5">
+              <fieldset>
+                <legend className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("Type")}
+                </legend>
+                {type !== "reading" &&
+                  (["poem", "journal"] as const).map((kind) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      onClick={() => setType(kind)}
+                      className={
+                        type === kind
+                          ? "rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-primary-foreground"
+                          : "rounded-full bg-secondary px-3.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                      }
+                    >
+                      {kind === "poem" ? t("Poem") : t("Journal")}
+                    </button>
+                  ))}
+              </fieldset>
+
+              <fieldset>
+                <legend className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">
+                  {t("Mood")}
+                </legend>
+                <div className="flex flex-wrap items-center gap-2">
+                  {PRIMARY_MOODS.map(renderMood)}
                   <button
-                    key={kind}
                     type="button"
-                    onClick={() => setType(kind)}
-                    className={
-                      type === kind
-                        ? "rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-primary-foreground"
-                        : "rounded-full bg-secondary px-3.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-                    }
+                    aria-label={showMoreMoods ? t("Fewer moods") : t("More moods")}
+                    aria-expanded={showMoreMoods}
+                    onClick={() => setShowMoreMoods((open) => !open)}
+                    className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
-                    {kind === "poem" ? t("Poem") : t("Journal")}
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`}
+                    />
                   </button>
-                ))}
+                  {showMoreMoods && MORE_MOODS.map(renderMood)}
+                </div>
+              </fieldset>
 
-              <span className="mx-1 text-border">|</span>
-
-              <div className="mt-4 flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <label className="text-xs text-muted-foreground">{t("Language")}</label>
                 <select
                   value={language}
