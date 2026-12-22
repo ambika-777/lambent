@@ -42,8 +42,8 @@ export function PageStylePicker() {
           onClick={() => mutation.mutate(style)}
           className={
             selected === style
-              ? "rounded-full border border-primary/40 bg-accent px-3 py-1.5 text-xs font-medium text-foreground"
-              : "rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+              ? "rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-primary-foreground"
+              : "rounded-full bg-secondary text-muted-foreground hover:text-foreground"
           }
         >
           {LABELS[style]}

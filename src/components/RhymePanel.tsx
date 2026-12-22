@@ -242,7 +242,7 @@ export function RhymePanel({
   return (
     <div
       ref={panelRef}
-      className="border-t border-border/70 bg-background/95 backdrop-blur-sm paper-grain"
+      className="border-t border-border/70 bg-background"
       style={{ animation: "slideDown 150ms ease-out" }}
     >
       <div className="mx-auto max-w-3xl px-5 py-3">

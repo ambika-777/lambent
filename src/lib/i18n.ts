@@ -237,23 +237,24 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     "Notebook page": "Notebook page",
     "for a link to choose a new password.": "for a link to choose a new password.",
     "Welcome": "Welcome",
-    "← Back to Lambent": "← Back to Lambent",
+    "Lambent": "Kavitara",
+    "← Back to Kavitara": "← Back to Kavitara",
     "Paste poems here, each block separated by ---\n\nExample:\nMy Title\nThis is the body of the poem\n---\nAnother Title\nMore body text here\n---\n...": "Paste poems here, each block separated by ---\n\nExample:\nMy Title\nThis is the body of the poem\n---\nAnother Title\nMore body text here\n---\n...",
     "poems imported successfully": "poems imported successfully",
     "Could not save your page style.": "Could not save your page style.",
-    "Sign in — Lambent": "Sign in — Lambent",
+    "Sign in — Kavitara": "Sign in — Kavitara",
     "Sign in to your private poetry and journal space.": "Sign in to your private poetry and journal space.",
-    "Reset password — Lambent": "Reset password — Lambent",
-    "Set a new password for your Lambent notebook.": "Set a new password for your Lambent notebook.",
-    "Welcome — Lambent": "Welcome — Lambent",
+    "Reset password — Kavitara": "Reset password — Kavitara",
+    "Set a new password for your Kavitara notebook.": "Set a new password for your Kavitara notebook.",
+    "Welcome — Kavitara": "Welcome — Kavitara",
     "Tell us your name and writing type.": "Tell us your name and writing type.",
-    "New piece — Lambent": "New piece — Lambent",
-    "Write a new poem or journal entry in Lambent.": "Write a new poem or journal entry in Lambent.",
-    "Import Poems — Lambent": "Import Poems — Lambent",
-    "Import poems from text into Lambent.": "Import poems from text into Lambent.",
-    "Read — Lambent": "Read — Lambent",
+    "New piece — Kavitara": "New piece — Kavitara",
+    "Write a new poem or journal entry in Kavitara.": "Write a new poem or journal entry in Kavitara.",
+    "Import Poems — Kavitara": "Import Poems — Kavitara",
+    "Import poems from text into Kavitara.": "Import poems from text into Kavitara.",
+    "Read — Kavitara": "Read — Kavitara",
     "Poems you've collected to read, kept separate from your own writing.": "Poems you've collected to read, kept separate from your own writing.",
-    "A private poem or journal entry in Lambent.": "A private poem or journal entry in Lambent.",
+    "A private poem or journal entry in Kavitara.": "A private poem or journal entry in Kavitara.",
     "Could not load public readings.": "Could not load public readings.",
     "Published as:": "Published as:",
     "By": "By",
@@ -488,11 +489,11 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     "Stick with this one": "यसैसँग अडिग रहनुहोस्",
     "Don't change": "परिवर्तन नगर्नुहोस्",
     "Write whatever is on your mind today…": "आज तपाईंको मनमा जे छ त्यो लेख्नुहोस्…",
-    "← Back to Lambent": "ल्याम्बेन्टमा फर्कनुहोस्",
+    "← Back to Kavitara": "कवितारामा फर्कनुहोस्",
     "poems imported successfully": "कविताहरू सफलतापूर्वक आयात भए",
     "Could not save your page style.": "पानाको शैली सुरक्षित गर्न सकिएन।",
-    "Add a reading — Lambent": "पढाइ थप्नुहोस् — ल्याम्बेन्ट",
-    "New reading — Lambent": "नयाँ पढाइ — ल्याम्बेन्ट",
+    "Add a reading — Kavitara": "पढाइ थप्नुहोस् — कवितारा",
+    "New reading — Kavitara": "नयाँ पढाइ — कवितारा",
     "Public readings": "सार्वजनिक पढाइ",
     "Published as:": "प्रकाशित रूपमा:",
     "By": "द्वारा",
@@ -502,7 +503,7 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
   sa: {},
 };
 
-const UI_LANG_KEY = "lambent-ui-language";
+const UI_LANG_KEY = "kavitara-ui-language";
 
 export function readUiLang(): UiLang {
   if (typeof window === "undefined") return "en";
@@ -527,7 +528,7 @@ export function writeUiLang(lang: UiLang): void {
 export function setUiLang(lang: UiLang): void {
   writeUiLang(lang);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("lambent-ui-language-change", { detail: { lang } }));
+    window.dispatchEvent(new CustomEvent("kavitara-ui-language-change", { detail: { lang } }));
   }
 }
 
@@ -540,8 +541,8 @@ export function useUiLang(): UiLang {
       if (detail?.lang !== undefined) setLang(detail.lang);
       else setLang(readUiLang());
     }
-    window.addEventListener("lambent-ui-language-change", handleChange);
-    return () => window.removeEventListener("lambent-ui-language-change", handleChange);
+    window.addEventListener("kavitara-ui-language-change", handleChange);
+    return () => window.removeEventListener("kavitara-ui-language-change", handleChange);
   }, []);
 
   return lang;

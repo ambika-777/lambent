@@ -19,10 +19,10 @@ export const Route = createFileRoute("/_authenticated/settings")({
   loader: ({ context }) => context.queryClient.ensureQueryData(notebookPreferenceQueryOptions),
   head: () => ({
     meta: [
-      { title: "Settings — Lambent" },
-      { name: "description", content: "Settings for Lambent" },
-      { property: "og:title", content: "Settings — Lambent" },
-      { property: "og:description", content: "Settings for Lambent" },
+      { title: "Settings — Kavitara" },
+      { name: "description", content: "Settings for Kavitara" },
+      { property: "og:title", content: "Settings — Kavitara" },
+      { property: "og:description", content: "Settings for Kavitara" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -117,7 +117,7 @@ function SettingsPage() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `lambent-${new Date().toISOString().slice(0, 10)}.txt`;
+      anchor.download = `kavitara-${new Date().toISOString().slice(0, 10)}.txt`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -165,7 +165,7 @@ function SettingsPage() {
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-4">
           <Link to="/" className="flex items-center gap-2 text-foreground">
             <img src="/logo-mark.png" alt="" className="h-6 w-auto shrink-0" />
-            <span className="font-serif text-2xl font-medium tracking-tight">Lambent</span>
+            <span className="font-serif text-2xl font-medium tracking-tight">Kavitara</span>
           </Link>
         </div>
       </header>

@@ -11,10 +11,10 @@ import { t } from "@/lib/i18n";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: t("Reset password — Lambent") },
-      { name: "description", content: t("Set a new password for your Lambent notebook.") },
-      { property: "og:title", content: t("Reset password — Lambent") },
-      { property: "og:description", content: t("Set a new password for your Lambent notebook.") },
+      { title: t("Reset password — Kavitara") },
+      { name: "description", content: t("Set a new password for your Kavitara notebook.") },
+      { property: "og:title", content: t("Reset password — Kavitara") },
+      { property: "og:description", content: t("Set a new password for your Kavitara notebook.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -64,7 +64,7 @@ function ResetPasswordPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6">
+      <div className="rounded-lg bg-card p-6">
         <h1 className="text-3xl font-medium text-foreground">New password</h1>
         {!ready ? (
           <div className="mt-4 space-y-4">

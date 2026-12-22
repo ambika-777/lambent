@@ -32,10 +32,10 @@ export const Route = createFileRoute("/_authenticated/entry/$id")({
     const title = loaderData ? entryTitle(loaderData) : "";
     return {
       meta: [
-        { title: title ? `${title} — ${t("Lambent")}` : `${t("Notebook page")} — ${t("Lambent")}` },
-        { name: "description", content: t("A private poem or journal entry in Lambent.") },
+        { title: title ? `${title} — ${t("Kavitara")}` : `${t("Notebook page")} — ${t("Kavitara")}` },
+        { name: "description", content: t("A private poem or journal entry in Kavitara.") },
         { property: "og:title", content: title },
-        { property: "og:description", content: t("A private poem or journal entry in Lambent.") },
+        { property: "og:description", content: t("A private poem or journal entry in Kavitara.") },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
       ],

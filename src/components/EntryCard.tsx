@@ -21,7 +21,7 @@ export function EntryCard({ entry, isPublished }: { entry: Entry; isPublished?: 
   });
 
   return (
-    <article className="group flex h-full flex-col justify-between rounded-lg border border-border/80 bg-card p-5 transition-colors hover:border-primary/40">
+    <article className="group flex h-full flex-col justify-between rounded-lg bg-card p-5 transition-colors">
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -66,7 +66,7 @@ export function EntryCard({ entry, isPublished }: { entry: Entry; isPublished?: 
         </Link>
       </div>
 
-      <div className="mt-5 border-t border-border/60 pt-3">
+      <div className="mt-5 pt-3">
         {entry.mood && (
           <span className="mb-2 inline-flex rounded-full bg-accent px-2.5 py-0.5 text-[11px] capitalize text-accent-foreground">
             {t(entry.mood)}

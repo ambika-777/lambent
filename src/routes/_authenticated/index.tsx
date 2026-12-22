@@ -46,9 +46,9 @@ export const Route = createFileRoute("/_authenticated/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQueryOptions),
   head: () => ({
     meta: [
-      { title: "Home — Lambent" },
+      { title: "Home — Kavitara" },
       { name: "description", content: "Your private home for poems, journal entries, and drafts." },
-      { property: "og:title", content: "Home — Lambent" },
+      { property: "og:title", content: "Home — Kavitara" },
       {
         property: "og:description",
         content: "Your private home for poems, journal entries, and drafts.",
@@ -172,7 +172,7 @@ function LibraryPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `lambent-${new Date().toISOString().slice(0, 10)}.txt`;
+    anchor.download = `kavitara-${new Date().toISOString().slice(0, 10)}.txt`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -187,12 +187,12 @@ function LibraryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background paper-grain">
+    <div className="min-h-screen bg-background">
       <header className="border-b border-border/70">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-5">
           <Link to="/" className="min-w-0 flex items-center gap-2.5 text-foreground">
             <img src="/logo-mark.png" alt="" className="h-6 w-auto shrink-0" />
-            <span className="truncate font-serif text-2xl font-medium tracking-tight">Lambent</span>
+            <span className="truncate font-serif text-2xl font-medium tracking-tight">Kavitara</span>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -238,7 +238,7 @@ function LibraryPage() {
         <section className="grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-4" aria-label="Writing collections">
           <Link
             to="/poems"
-            className="group rounded-xl border border-border/50 bg-card p-4 sm:p-6 transition-colors hover:border-primary/50 flex items-center gap-3"
+            className="group rounded-xl bg-card p-4 sm:p-6 transition-colors hover:bg-primary/10 flex items-center gap-3"
           >
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
@@ -249,7 +249,7 @@ function LibraryPage() {
           </Link>
           <Link
             to="/journal"
-            className="group rounded-xl border border-border/50 bg-card p-4 sm:p-6 transition-colors hover:border-primary/50 flex items-center gap-3"
+            className="group rounded-xl bg-card p-4 sm:p-6 transition-colors hover:bg-primary/10 flex items-center gap-3"
           >
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
@@ -261,7 +261,7 @@ function LibraryPage() {
           <Link
             to="/"
             onClick={() => setTab("drafts")}
-            className="group rounded-xl border border-border/50 bg-card p-4 sm:p-6 transition-colors hover:border-primary/50 flex items-center gap-3"
+            className="group rounded-xl bg-card p-4 sm:p-6 transition-colors hover:bg-primary/10 flex items-center gap-3"
           >
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
@@ -274,7 +274,7 @@ function LibraryPage() {
           </Link>
           <Link
             to="/read"
-            className="group rounded-xl border border-border/50 bg-card p-4 sm:p-6 transition-colors hover:border-primary/50 flex items-center gap-3"
+            className="group rounded-xl bg-card p-4 sm:p-6 transition-colors hover:bg-primary/10 flex items-center gap-3"
           >
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
@@ -287,7 +287,7 @@ function LibraryPage() {
           </Link>
         </section>
 
-                <section className="mt-6 rounded-lg border border-border/80 bg-card px-6 py-5">
+                <section className="mt-6 rounded-lg bg-card px-6 py-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-xl">
               <p className="text-xs uppercase text-muted-foreground">{t("Today's prompt")}</p>
@@ -302,11 +302,6 @@ function LibraryPage() {
                 onClick={() => setPromptOffset((offset) => offset + 1)}
               >
                 <RefreshCw className="h-4 w-4 text-muted-foreground" />
-              </Button>
-              <Button asChild variant="secondary" size="sm">
-                <Link to="/write/new" search={{ type: "journal", prompt: dailyPrompt, mood: undefined }}>
-                  {t("Write from this")}
-                </Link>
               </Button>
             </div>
           </div>
@@ -359,10 +354,10 @@ function LibraryPage() {
                         type="button"
                         onClick={() => setTab(item.id)}
                         className={
-                          "shrink-0 rounded-full border px-3.5 py-1 text-xs font-medium"
+                          "shrink-0 rounded-full px-3.5 py-1 text-xs font-medium"
                           + (tab === item.id
-                            ? " border-primary bg-accent text-primary-foreground"
-                            : " border-border/60 bg-secondary text-muted-foreground hover:text-foreground")
+                            ? " bg-accent text-primary-foreground"
+                            : " bg-secondary text-muted-foreground hover:text-foreground")
                         }
                       >
                         {item.label}
@@ -377,7 +372,7 @@ function LibraryPage() {
                     <button
                       type="button"
                       onClick={() => setMoodFilter(null)}
-                      className="shrink-0 rounded-full border border-primary/40 bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
+                      className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary-foreground"
                       aria-pressed={moodFilter === null}
                     >
                       Any
@@ -419,7 +414,7 @@ function LibraryPage() {
                         <button
                           type="button"
                           onClick={() => setActiveTag(null)}
-                          className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+                          className="rounded-full px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
                         >
                           {t("Clear tag")}
                         </button>
@@ -444,7 +439,7 @@ function LibraryPage() {
               </div>
               <SheetFooter>
                 <SheetClose asChild>
-                  <Button type="button" variant="outline" size="sm">
+                  <Button asChild type="button" size="sm" className="rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground">
                     {t("Done")}
                   </Button>
                 </SheetClose>
@@ -456,7 +451,7 @@ function LibraryPage() {
     </section>
 
         {filtered.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border py-16 text-center">
+          <div className="rounded-lg py-16 text-center">
             <p className="font-serif text-2xl text-foreground">
               {allEntries.length === 0 ? t("Your finished pages will live here.") : t("No matching pages.")}
             </p>
@@ -465,6 +460,11 @@ function LibraryPage() {
                 ? t("Press Done when a piece is ready to join your library.")
                 : t("Try clearing the search or switching filters.")}
             </p>
+            {allEntries.length === 0 && (
+              <Button asChild size="sm" type="button" onClick={() => navigate({ to: "/write/new" })}>
+                {t("Write your first piece")}
+              </Button>
+            )}
           </div>
         ) : tab === "journal" ? (
           <div className="space-y-10">
@@ -510,8 +510,8 @@ function MoodFilterButton({
       onClick={onClick}
       className={
         selected
-          ? "shrink-0 rounded-full border border-primary/40 bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
-          : "shrink-0 rounded-full border border-transparent px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
+          ? "shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary-foreground"
+          : "shrink-0 rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
       }
     >
       {label}

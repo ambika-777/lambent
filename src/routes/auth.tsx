@@ -21,9 +21,9 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: t("Sign in — Lambent") },
+      { title: t("Sign in — Kavitara") },
       { name: "description", content: t("Sign in to your private poetry and journal space.") },
-      { property: "og:title", content: t("Sign in — Lambent") },
+      { property: "og:title", content: t("Sign in — Kavitara") },
       { property: "og:description", content: t("Sign in to your private poetry and journal space.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -131,7 +131,7 @@ function AuthPage() {
           <div className="flex items-center justify-center gap-2">
               <img
                 src="/logo-mark.png"
-                alt="Lambent"
+                alt="Kavitara"
                 className="h-[28px] w-auto"
               />
               <h1 className="text-4xl font-medium tracking-tight text-foreground">{t("Lambent")}</h1>
@@ -145,7 +145,7 @@ function AuthPage() {
         </div>
 
         {confirmSent ? (
-          <div className="rounded-lg border border-border bg-card p-6 text-center">
+          <div className="rounded-lg bg-card p-6 text-center">
             <h2 className="text-xl font-medium text-foreground">Check your email</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               We sent a confirmation link to <span className="text-foreground">{email}</span>. Open
@@ -164,7 +164,7 @@ function AuthPage() {
             </Button>
           </div>
         ) : resetSent ? (
-          <div className="rounded-lg border border-border bg-card p-6 text-center">
+          <div className="rounded-lg bg-card p-6 text-center">
             <h2 className="text-xl font-medium text-foreground">Reset link sent</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               Check <span className="text-foreground">{email}</span> for a link to choose a new

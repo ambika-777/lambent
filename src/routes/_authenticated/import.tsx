@@ -9,10 +9,10 @@ import { t } from "@/lib/i18n";
 export const Route = createFileRoute("/_authenticated/import")({
   head: () => ({
     meta: [
-      { title: t("Import Poems — Lambent") },
-      { name: "description", content: t("Import poems from text into Lambent.") },
-      { property: "og:title", content: t("Import Poems — Lambent") },
-      { property: "og:description", content: t("Import poems from text into Lambent.") },
+      { title: t("Import Poems — Kavitara") },
+      { name: "description", content: t("Import poems from text into Kavitara.") },
+      { property: "og:title", content: t("Import Poems — Kavitara") },
+      { property: "og:description", content: t("Import poems from text into Kavitara.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -140,7 +140,7 @@ function ImportPage() {
         <div className="mb-8 text-center">
           <nav className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start">
             <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
-              {t("← Back to Lambent")}
+              {t("← Back to Kavitara")}
             </Link>
           </nav>
           <h1 className="text-3xl font-medium text-foreground mb-2">{t("Import Poems")}</h1>

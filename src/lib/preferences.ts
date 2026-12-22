@@ -3,9 +3,9 @@ import { useEffect, useState, useCallback } from "react";
 export type ThemeChoice = "light" | "dark" | "system";
 export type Language = "en" | "ne" | "hi" | "sa";
 
-const THEME_KEY = "lambent-theme";
-const FONT_SIZE_KEY = "lambent-font-size";
-const LANGUAGE_KEY = "lambent-language";
+const THEME_KEY = "kavitara-theme";
+const FONT_SIZE_KEY = "kavitara-font-size";
+const LANGUAGE_KEY = "kavitara-language";
 
 export const DEFAULT_THEME: ThemeChoice = "system";
 export const DEFAULT_FONT_SIZE = 18;
@@ -44,7 +44,7 @@ export function writeLanguage(language: Language): void {
 export function setLanguage(language: Language): void {
   writeLanguage(language);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("lambent-preferences-change", { detail: { language } }));
+    window.dispatchEvent(new CustomEvent("kavitara-preferences-change", { detail: { language } }));
   }
 }
 
@@ -57,8 +57,8 @@ export function useLanguage(): [Language, (language: Language) => void] {
         setLanguageState(e.detail.language);
       }
     }
-    window.addEventListener("lambent-preferences-change", handleChange as EventListener);
-    return () => window.removeEventListener("lambent-preferences-change", handleChange as EventListener);
+    window.addEventListener("kavitara-preferences-change", handleChange as EventListener);
+    return () => window.removeEventListener("kavitara-preferences-change", handleChange as EventListener);
   }, []);
 
   const setLanguageCallback = useCallback((newLanguage: Language) => {
@@ -140,7 +140,7 @@ export function setTheme(theme: ThemeChoice): void {
   writeTheme(theme);
   applyTheme(theme);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("lambent-preferences-change", { detail: { theme } }));
+    window.dispatchEvent(new CustomEvent("kavitara-preferences-change", { detail: { theme } }));
   }
 }
 
@@ -148,7 +148,7 @@ export function setFontSize(fontSize: number): void {
   writeFontSize(fontSize);
   applyFontSize(fontSize);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("lambent-preferences-change", { detail: { fontSize } }));
+    window.dispatchEvent(new CustomEvent("kavitara-preferences-change", { detail: { fontSize } }));
   }
 }
 
@@ -161,8 +161,8 @@ export function useThemeChoice(): [ThemeChoice, (theme: ThemeChoice) => void] {
         setThemeState(e.detail.theme);
       }
     }
-    window.addEventListener("lambent-preferences-change", handleChange as EventListener);
-    return () => window.removeEventListener("lambent-preferences-change", handleChange as EventListener);
+    window.addEventListener("kavitara-preferences-change", handleChange as EventListener);
+    return () => window.removeEventListener("kavitara-preferences-change", handleChange as EventListener);
   }, []);
 
   const setThemeCallback = useCallback((newTheme: ThemeChoice) => {
@@ -185,8 +185,8 @@ export function useFontSize(): [number, (fontSize: number) => void] {
         setFontSizeState(e.detail.fontSize);
       }
     }
-    window.addEventListener("lambent-preferences-change", handleChange as EventListener);
-    return () => window.removeEventListener("lambent-preferences-change", handleChange as EventListener);
+    window.addEventListener("kavitara-preferences-change", handleChange as EventListener);
+    return () => window.removeEventListener("kavitara-preferences-change", handleChange as EventListener);
   }, []);
 
   const setFontSizeCallback = useCallback((newFontSize: number) => {

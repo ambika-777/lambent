@@ -21,10 +21,10 @@ export const Route = createFileRoute("/_authenticated/write/new")({
   }),
   head: () => ({
     meta: [
-      { title: "New piece — Lambent" },
-      { name: "description", content: "Write a new poem or journal entry in Lambent." },
-      { property: "og:title", content: "New piece — Lambent" },
-      { property: "og:description", content: "Write a new poem or journal entry in Lambent." },
+      { title: "New piece — Kavitara" },
+      { name: "description", content: "Write a new poem or journal entry in Kavitara." },
+      { property: "og:title", content: "New piece — Kavitara" },
+      { property: "og:description", content: "Write a new poem or journal entry in Kavitara." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

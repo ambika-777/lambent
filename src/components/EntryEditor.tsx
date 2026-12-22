@@ -31,7 +31,7 @@ interface EntryEditorProps {
   onDelete?: () => Promise<void>;
 }
 
-const LOCAL_STORAGE_KEY_PREFIX = "lambent.draft.";
+const LOCAL_STORAGE_KEY_PREFIX = "kavitara.draft.";
 
 function draftStorageKey(entryId?: string): string {
   return `${LOCAL_STORAGE_KEY_PREFIX}${entryId || "new"}`;
@@ -344,8 +344,8 @@ export function EntryEditor({
         onClick={() => requestMood(mood === m.value ? null : m.value)}
         className={
           mood === m.value
-            ? "rounded-full border border-primary/40 bg-accent px-3 py-1 text-xs font-medium text-foreground"
-            : "rounded-full border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
+            ? "rounded-full bg-accent px-3 py-1 text-xs font-medium text-primary-foreground"
+            : "rounded-full bg-secondary/70 px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
         }
       >
         {t(m.label)}
@@ -354,8 +354,8 @@ export function EntryEditor({
   }
 
   return (
-    <div className="min-h-screen bg-background paper-grain">
-      <header className="sticky top-0 z-10 border-b border-border/70 bg-background/90 backdrop-blur-sm">
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-10 bg-background">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
           <Link
             to={entryId ? "/entry/$id" : "/"}
@@ -491,7 +491,7 @@ export function EntryEditor({
       />
 
       <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
-        <div className="max-w-[65ch] mx-auto">
+        <div className="max-w-[65ch] mx-auto rounded-lg bg-card p-5">
           <input
             type="text"
             value={title}
@@ -536,7 +536,7 @@ export function EntryEditor({
             }`}
           />
 
-          <details className="mt-8 border border-border/70 rounded-lg">
+          <details className="mt-8 rounded-lg">
             <summary className="flex items-center justify-between gap-2 cursor-pointer list-none font-medium text-foreground">
               <span>{t("Details")}</span>
               <span className="text-xs text-muted-foreground">
@@ -569,7 +569,7 @@ export function EntryEditor({
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as Language)}
-                  className="rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  className="rounded border-none bg-background px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                 >
                   {LANGUAGES.map((l) => (
                     <option key={l.value} value={l.value}>

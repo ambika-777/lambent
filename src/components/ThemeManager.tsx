@@ -30,11 +30,11 @@ export function ThemeManager() {
         applyFontSize(e.detail.fontSize);
       }
     }
-    window.addEventListener("lambent-preferences-change", handlePreferencesChange as EventListener);
+    window.addEventListener("kavitara-preferences-change", handlePreferencesChange as EventListener);
 
     return () => {
       mediaQuery.removeEventListener("change", handleSystemThemeChange);
-      window.removeEventListener("lambent-preferences-change", handlePreferencesChange as EventListener);
+      window.removeEventListener("kavitara-preferences-change", handlePreferencesChange as EventListener);
     };
   }, []);
 

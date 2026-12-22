@@ -12,12 +12,12 @@ export const Route = createFileRoute("/_authenticated/read")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQueryOptions),
   head: () => ({
     meta: [
-      { title: t("Read — Lambent") },
+      { title: t("Read — Kavitara") },
       {
         name: "description",
         content: t("Poems you've collected to read, kept separate from your own writing."),
       },
-      { property: "og:title", content: t("Read — Lambent") },
+      { property: "og:title", content: t("Read — Kavitara") },
       {
         property: "og:description",
         content: t("Poems you've collected to read, kept separate from your own writing."),

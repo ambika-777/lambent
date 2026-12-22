@@ -11,7 +11,7 @@ import { Select, SelectItem, SelectTrigger, SelectContent, SelectValue } from "@
 export const Route = createFileRoute("/_authenticated/welcome")({
   head: () => ({
     meta: [
-      { title: t("Welcome — Lambent") },
+      { title: t("Welcome — Kavitara") },
       { name: "description", content: t("Tell us your name and writing type.") },
     ],
   }),
@@ -64,7 +64,7 @@ function WelcomePage() {
               <path fill="currentColor" d="M12 3l9.02 8.98L15 21l-5-1.11L12 3zM12 4l-3.5 4.31L7 10l5.54-1.16L12 4zM2 4h4l2.93 8H5l2.94-8H2zm10 16H5l2.93-8H15l2.94 8z" />
             </svg>
           </div>
-          <h1 className="text-4xl font-medium tracking-tight text-foreground">Lambent</h1>
+          <h1 className="text-4xl font-medium tracking-tight text-foreground">Kavitara</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {t("Welcome to your notebook.")}
           </p>

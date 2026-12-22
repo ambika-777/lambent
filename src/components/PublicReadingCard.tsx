@@ -5,7 +5,7 @@ import type { PublicReading } from "@/lib/entries";
 
 export function PublicReadingCard({ reading }: { reading: PublicReading }) {
   return (
-    <article className="group flex h-full flex-col justify-between rounded-lg border border-border/80 bg-card p-5 transition-colors hover:border-primary/40">
+    <article className="group flex h-full flex-col justify-between rounded-lg bg-card p-5 transition-colors">
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-1">

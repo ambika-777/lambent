@@ -13,10 +13,10 @@ export const Route = createFileRoute("/_authenticated/read_/new")({
   component: ReadNewPage,
   head: () => ({
     meta: [
-      { title: t("Add a reading — Lambent") },
-      { name: "description", content: t("Add a reading — Lambent") },
-      { property: "og:title", content: t("Add a reading — Lambent") },
-      { property: "og:description", content: t("Add a reading — Lambent") },
+      { title: t("Add a reading — Kavitara") },
+      { name: "description", content: t("Add a reading — Kavitara") },
+      { property: "og:title", content: t("Add a reading — Kavitara") },
+      { property: "og:description", content: t("Add a reading — Kavitara") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

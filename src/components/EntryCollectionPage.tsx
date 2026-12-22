@@ -24,7 +24,7 @@ export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border/70">
+      <header className="">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-4">
           <Link
             to="/"
@@ -52,7 +52,7 @@ export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
         </p>
 
         {matching.length === 0 ? (
-          <div className="mt-10 rounded-lg border border-dashed border-border py-16 text-center">
+          <div className="mt-10 rounded-lg py-16 text-center">
             <p className="font-serif text-2xl text-foreground">A fresh page is waiting.</p>
             <p className="mt-2 text-sm text-muted-foreground">
               Finished {isPoem ? "poems" : "journal entries"} will live here.
@@ -68,7 +68,7 @@ export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
           <div className="mt-10 space-y-10">
             {Array.from(groups.entries()).map(([month, items]) => (
               <section key={month}>
-                <h2 className="mb-4 border-b border-border/70 pb-2 text-2xl font-medium text-foreground">
+                <h2 className="mb-4 pb-2 text-2xl font-medium text-foreground">
                   {month}
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
