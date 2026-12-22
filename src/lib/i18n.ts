@@ -114,6 +114,7 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     "Clear tag": "Clear tag",
     "Your finished pages will live here.": "Your finished pages will live here.",
     "No matching pages.": "No matching pages.",
+    "No public readings yet.": "No public readings yet.",
     "Press Done when a piece is ready to join your library.": "Press Done when a piece is ready to join your library.",
     "Try clearing the search or switching filters.": "Try clearing the search or switching filters.",
     "New poem": "New poem",

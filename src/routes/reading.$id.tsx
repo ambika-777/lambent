@@ -7,9 +7,14 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/reading/$id")({
   loader: async ({ context, params }) => {
-    const reading = await context.queryClient.ensureQueryData(
-      publicReadingQueryOptions(params.id)
-    );
+    let reading;
+    try {
+      reading = await context.queryClient.ensureQueryData(
+        publicReadingQueryOptions(params.id)
+      );
+    } catch {
+      throw notFound();
+    }
     if (!reading) throw notFound();
     return reading;
   },
@@ -34,7 +39,9 @@ export const Route = createFileRoute("/reading/$id")({
           {t("This piece may have been private or deleted.")}
         </p>
         <Button asChild variant="secondary" className="mt-5">
-          <Link to="/">{t("Back to Kavitara")}</Link>
+          <Link to="/auth" search={{ redirect: undefined }}>
+            {t("Back to Kavitara")}
+          </Link>
         </Button>
       </div>
     </div>
@@ -53,7 +60,8 @@ function ReadingPage() {
       <header className="border-b border-border/70">
         <div className="mx-auto flex max-w-3xl items-center px-5 py-4">
           <Link
-            to="/"
+            to="/auth"
+            search={{ redirect: undefined }}
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
