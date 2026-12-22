@@ -68,9 +68,7 @@ export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
           <div className="mt-10 space-y-10">
             {Array.from(groups.entries()).map(([month, items]) => (
               <section key={month}>
-                <h2 className="mb-4 pb-2 text-2xl font-medium text-foreground">
-                  {month}
-                </h2>
+                <h2 className="mb-4 pb-2 text-2xl font-medium text-foreground">{month}</h2>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {items.map((entry) => (
                     <EntryCard key={entry.id} entry={entry} />

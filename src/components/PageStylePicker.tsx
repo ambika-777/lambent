@@ -30,9 +30,7 @@ export function PageStylePicker() {
 
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label={t("Page style")}>
-      <span className="mr-1 text-xs text-muted-foreground">
-        {t("Page style")}
-      </span>
+      <span className="mr-1 text-xs text-muted-foreground">{t("Page style")}</span>
       {PAGE_STYLES.map((style) => (
         <button
           key={style}

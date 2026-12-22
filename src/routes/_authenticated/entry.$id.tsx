@@ -1,11 +1,10 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
-import { ArrowLeft, Globe, Pencil, Star } from "lucide-react";
+import { ArrowLeft, Globe, Pencil, Star, Trash2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  deleteEntry,
   entryQueryOptions,
   entryTitle,
   formatEntryDate,
@@ -32,7 +31,9 @@ export const Route = createFileRoute("/_authenticated/entry/$id")({
     const title = loaderData ? entryTitle(loaderData) : "";
     return {
       meta: [
-        { title: title ? `${title} — ${t("Kavitara")}` : `${t("Notebook page")} — ${t("Kavitara")}` },
+        {
+          title: title ? `${title} — ${t("Kavitara")}` : `${t("Notebook page")} — ${t("Kavitara")}`,
+        },
         { name: "description", content: t("A private poem or journal entry in Kavitara.") },
         { property: "og:title", content: title },
         { property: "og:description", content: t("A private poem or journal entry in Kavitara.") },
@@ -84,6 +85,7 @@ function EntryDetailPage() {
   const [isOwnEntry, setIsOwnEntry] = useState(true);
   const [publishConfirm, setPublishConfirm] = useState(false);
   const [privateConfirm, setPrivateConfirm] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [publishAuthorName, setPublishAuthorName] = useState<string | null>(null);
 
   useEffect(() => {
@@ -131,9 +133,14 @@ function EntryDetailPage() {
 
   async function handleDelete() {
     try {
-      await deleteEntry(id);
+      // If the entry is published, unpublish it first
+      if (isPublished) {
+        await unpublishReading(entry.id);
+        queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+      }
+      await updateEntry(id, { is_deleted: true });
       queryClient.invalidateQueries({ queryKey: ["entries"] });
-      toast.success(t("Entry deleted."));
+      toast.success(t("Moved to Recently deleted."));
       navigate({ to: "/", replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("Could not delete entry."));
@@ -155,7 +162,11 @@ function EntryDetailPage() {
   async function restoreVersion(version: EntryVersion) {
     setRestoring(version.id);
     try {
-      const updated = await restoreEntryVersionFromFields(version.entry_id, version.title, version.body);
+      const updated = await restoreEntryVersionFromFields(
+        version.entry_id,
+        version.title,
+        version.body,
+      );
       queryClient.setQueryData(["entries", id], updated);
       queryClient.invalidateQueries({ queryKey: ["entries"] });
       toast.success(t("Restored previous version."));
@@ -246,7 +257,9 @@ function EntryDetailPage() {
               >
                 <Star
                   className={
-                    entry.is_favorite ? "h-4 w-4 fill-star text-star" : "h-4 w-4 text-muted-foreground"
+                    entry.is_favorite
+                      ? "h-4 w-4 fill-star text-star"
+                      : "h-4 w-4 text-muted-foreground"
                   }
                 />
               </Button>
@@ -290,6 +303,17 @@ function EntryDetailPage() {
                 <Globe className="h-3 w-3" />
                 {t("Public")}
               </span>
+            )}
+            {isOwnEntry && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t("Delete entry")}
+                onClick={() => setDeleteConfirm(true)}
+              >
+                <Trash2 className="h-4 w-4 text-muted-foreground" />
+              </Button>
             )}
           </div>
         </div>
@@ -347,28 +371,40 @@ function EntryDetailPage() {
 
       <article className="mx-auto max-w-2xl px-5 py-14 sm:py-20">
         <p className="text-xs uppercase text-muted-foreground">
-          {entry.type === "reading" ? t("Reading") : entry.type === "poem" ? t("Poem") : t("Journal")} ·
-          {formatEntryDate(entry.created_at)}
-          {entry.updated_at !== entry.created_at && ` · edited ${formatEntryDate(entry.updated_at)}`}
+          {entry.type === "reading"
+            ? t("Reading")
+            : entry.type === "poem"
+              ? t("Poem")
+              : t("Journal")}{" "}
+          ·{formatEntryDate(entry.created_at)}
+          {entry.updated_at !== entry.created_at &&
+            ` · edited ${formatEntryDate(entry.updated_at)}`}
           {entry.mood ? ` · ${t(entry.mood)}` : ""}
         </p>
 
         <h1 className="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
-          {entryTitle(entry) || (entry.type === "reading" ? t("Untitled reading") : entry.type === "poem" ? t("Untitled poem") : t("Untitled entry"))}
+          {entryTitle(entry) ||
+            (entry.type === "reading"
+              ? t("Untitled reading")
+              : entry.type === "poem"
+                ? t("Untitled poem")
+                : t("Untitled entry"))}
         </h1>
 
         <div
           className={`mt-10 text-base text-foreground/90 sm:text-lg ${
-            entry.type === "reading" ? "poem-text" : entry.type === "poem" ? "poem-text" : "journal-text"
+            entry.type === "reading"
+              ? "poem-text"
+              : entry.type === "poem"
+                ? "poem-text"
+                : "journal-text"
           }`}
         >
           {entry.body || <span className="italic text-muted-foreground">{t("Empty page.")}</span>}
         </div>
 
         {entry.type === "reading" && entry.poet && (
-          <p className="mt-12 text-base font-medium text-foreground sm:text-lg">
-            — {entry.poet}
-          </p>
+          <p className="mt-12 text-base font-medium text-foreground sm:text-lg">— {entry.poet}</p>
         )}
         {entry.type === "reading" && entry.source && (
           <p className="mt-1 text-sm text-muted-foreground sm:text-base">
@@ -402,31 +438,33 @@ function EntryDetailPage() {
               {t("Make this public?")}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {t("Anyone with an account will be able to read this. You can take it back down any time.")}
+              {t(
+                "Anyone with an account will be able to read this. You can take it back down any time.",
+              )}
             </p>
             <p className="mt-4 text-sm text-foreground">
               {t("Published as:")} {publishAuthorName ?? t("Anonymous")}
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setPublishConfirm(false)}
-              >
+              <Button type="button" variant="outline" onClick={() => setPublishConfirm(false)}>
                 {t("Not yet")}
               </Button>
               <Button
                 type="button"
                 onClick={() => {
                   setPublishConfirm(false);
-                  publishReading(entry.id).then(() => {
-                    setIsPublished(true);
-                    toast.success(t("Published"));
-                    queryClient.invalidateQueries({ queryKey: ["public_readings"] });
-                    navigate({ to: `/reading/${entry.id}` });
-                  }).catch((err) => {
-                    toast.error(err instanceof Error ? err.message : t("Could not publish reading."));
-                  });
+                  publishReading(entry.id)
+                    .then(() => {
+                      setIsPublished(true);
+                      toast.success(t("Published"));
+                      queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+                      navigate({ to: `/reading/${entry.id}` });
+                    })
+                    .catch((err) => {
+                      toast.error(
+                        err instanceof Error ? err.message : t("Could not publish reading."),
+                      );
+                    });
                 }}
               >
                 {t("Yes, publish")}
@@ -448,30 +486,75 @@ function EntryDetailPage() {
               {t("Make your masterpiece private?")}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {t("It leaves Readings and only you can see it again. You can publish it again any time.")}
+              {t(
+                "It leaves Readings and only you can see it again. You can publish it again any time.",
+              )}
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setPrivateConfirm(false)}
-              >
+              <Button type="button" variant="outline" onClick={() => setPrivateConfirm(false)}>
                 {t("Keep it published")}
               </Button>
               <Button
                 type="button"
                 onClick={() => {
                   setPrivateConfirm(false);
-                  unpublishReading(entry.id).then(() => {
-                    setIsPublished(false);
-                    toast.success(t("Unpublished"));
-                    queryClient.invalidateQueries({ queryKey: ["public_readings"] });
-                  }).catch((err) => {
-                    toast.error(err instanceof Error ? err.message : t("Could not unpublish reading."));
-                  });
+                  unpublishReading(entry.id)
+                    .then(() => {
+                      setIsPublished(false);
+                      toast.success(t("Unpublished"));
+                      queryClient.invalidateQueries({ queryKey: ["public_readings"] });
+                    })
+                    .catch((err) => {
+                      toast.error(
+                        err instanceof Error ? err.message : t("Could not unpublish reading."),
+                      );
+                    });
                 }}
               >
                 {t("Make private")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-confirm-title"
+            className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
+          >
+            <div className="flex items-center gap-3 text-destructive mb-4">
+              <AlertTriangle className="h-6 w-6 shrink-0" />
+              <h2 id="delete-confirm-title" className="text-2xl font-medium">
+                {t("Delete this piece?")}
+              </h2>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {t(
+                "It will move to Recently deleted in Settings. You can restore it from there, or delete it forever.",
+              )}
+            </p>
+            {isPublished && (
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {t("If published, it will also be removed from public readings.")}
+              </p>
+            )}
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => setDeleteConfirm(false)}>
+                {t("Cancel")}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  setDeleteConfirm(false);
+                  handleDelete();
+                }}
+              >
+                {t("Delete")}
               </Button>
             </div>
           </div>

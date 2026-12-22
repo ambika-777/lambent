@@ -1,5 +1,11 @@
 import { useEffect } from "react";
-import { readTheme, applyTheme, resolveTheme, readFontSize, applyFontSize } from "@/lib/preferences";
+import {
+  readTheme,
+  applyTheme,
+  resolveTheme,
+  readFontSize,
+  applyFontSize,
+} from "@/lib/preferences";
 
 export function ThemeManager() {
   useEffect(() => {
@@ -30,11 +36,17 @@ export function ThemeManager() {
         applyFontSize(e.detail.fontSize);
       }
     }
-    window.addEventListener("kavitara-preferences-change", handlePreferencesChange as EventListener);
+    window.addEventListener(
+      "kavitara-preferences-change",
+      handlePreferencesChange as EventListener,
+    );
 
     return () => {
       mediaQuery.removeEventListener("change", handleSystemThemeChange);
-      window.removeEventListener("kavitara-preferences-change", handlePreferencesChange as EventListener);
+      window.removeEventListener(
+        "kavitara-preferences-change",
+        handlePreferencesChange as EventListener,
+      );
     };
   }, []);
 

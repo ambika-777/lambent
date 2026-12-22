@@ -73,9 +73,7 @@ function ReadNewPage() {
 
       return data.id;
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : t("Could not save this reading."),
-      );
+      toast.error(err instanceof Error ? err.message : t("Could not save this reading."));
       return null;
     } finally {
       setIsSaving(false);
@@ -208,19 +206,10 @@ function ReadNewPage() {
           </div>
 
           <div className="mt-4 flex items-center gap-2">
-            <Button
-              type="submit"
-              size="sm"
-              disabled={isSaving}
-            >
+            <Button type="submit" size="sm" disabled={isSaving}>
               {isSaving ? t("Saving…") : t("Save reading")}
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handlePublish}
-              disabled={isSaving}
-            >
+            <Button type="button" size="sm" onClick={handlePublish} disabled={isSaving}>
               {isSaving ? t("Saving…") : t("Publish")}
             </Button>
           </div>
@@ -242,7 +231,9 @@ function ReadNewPage() {
                 {t("Make this public?")}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {t("Anyone with an account will be able to read this. You can take it back down any time.")}
+                {t(
+                  "Anyone with an account will be able to read this. You can take it back down any time.",
+                )}
               </p>
               <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button
@@ -253,11 +244,7 @@ function ReadNewPage() {
                 >
                   {t("Not yet")}
                 </Button>
-                <Button
-                  type="button"
-                  disabled={isSaving}
-                  onClick={handleConfirmPublish}
-                >
+                <Button type="button" disabled={isSaving} onClick={handleConfirmPublish}>
                   {isSaving ? t("Saving…") : t("Yes, publish")}
                 </Button>
               </div>

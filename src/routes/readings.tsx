@@ -7,8 +7,7 @@ import { PublicReadingCard } from "@/components/PublicReadingCard";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/readings")({
-  loader: ({ context }) =>
-    context.queryClient.ensureQueryData(publicReadingsQueryOptions),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicReadingsQueryOptions),
   head: () => ({
     meta: [
       { title: t("Public readings") },
@@ -48,12 +47,8 @@ function ReadingsPage() {
 
         {!publicReadings || publicReadings.length === 0 ? (
           <div className="mt-10 rounded-lg border border-dashed border-border py-16 text-center">
-            <p className="font-serif text-2xl text-foreground">
-              {t("A fresh page is waiting.")}
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("No public readings yet.")}
-            </p>
+            <p className="font-serif text-2xl text-foreground">{t("A fresh page is waiting.")}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("No public readings yet.")}</p>
           </div>
         ) : (
           <div className="mt-10 grid gap-4 sm:grid-cols-2">

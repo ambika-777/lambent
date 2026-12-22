@@ -93,15 +93,14 @@ function LibraryPage() {
   const allEntries = useMemo(() => entries, [entries]);
   const poemCount = allEntries.filter((entry) => entry.type === "poem").length;
   const journalCount = allEntries.filter((entry) => entry.type === "journal").length;
-  const readingEntries = entries.filter(
-    (entry) => entry.type === "reading" && !entry.is_draft,
-  );
+  const readingEntries = entries.filter((entry) => entry.type === "reading" && !entry.is_draft);
 
-  const metadataName = user.user_metadata["display_name"] ?? user.user_metadata["full_name"] ?? user.user_metadata["name"];
+  const metadataName =
+    user.user_metadata["display_name"] ??
+    user.user_metadata["full_name"] ??
+    user.user_metadata["name"];
   const username =
-    typeof metadataName === "string" && metadataName.trim()
-      ? metadataName.trim()
-      : "writer";
+    typeof metadataName === "string" && metadataName.trim() ? metadataName.trim() : "writer";
 
   const allTags = useMemo(() => {
     const tags = new Set<string>();
@@ -150,9 +149,7 @@ function LibraryPage() {
       })
       .filter((item) => item.score >= 0);
 
-    return scoredEntries
-      .sort((a, b) => b.score - a.score)
-      .map((item) => item.entry);
+    return scoredEntries.sort((a, b) => b.score - a.score).map((item) => item.entry);
   }, [allEntries, tab, search, activeTag, moodFilter]);
 
   const journalGroups = useMemo(() => {
@@ -192,13 +189,18 @@ function LibraryPage() {
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-5">
           <Link to="/" className="min-w-0 flex items-center gap-2.5 text-foreground">
             <img src="/logo-mark.png" alt="" className="h-6 w-auto shrink-0" />
-            <span className="truncate font-serif text-2xl font-medium tracking-tight">Kavitara</span>
+            <span className="truncate font-serif text-2xl font-medium tracking-tight">
+              Kavitara
+            </span>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
             {/* On phone, "New piece" shows next to the logo */}
             <Button asChild size="sm" className="px-2 sm:hidden">
-              <Link to="/write/new" search={{ type: undefined, prompt: undefined, mood: undefined }}>
+              <Link
+                to="/write/new"
+                search={{ type: undefined, prompt: undefined, mood: undefined }}
+              >
                 <PenLine className="h-4 w-4" />
                 <span className="inline">{t("New piece")}</span>
               </Link>
@@ -218,7 +220,13 @@ function LibraryPage() {
                   <span>{t("Import")}</span>
                 </Link>
               </Button>
-              <Button type="button" variant="ghost" size="icon" aria-label={t("Sign out")} onClick={handleSignOut}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t("Sign out")}
+                onClick={handleSignOut}
+              >
                 <LogOut className="h-4 w-4 text-muted-foreground" />
               </Button>
             </div>
@@ -235,7 +243,10 @@ function LibraryPage() {
           <p className="mt-3 font-reading text-base italic text-muted-foreground">{quietLine}</p>
         </section>
 
-        <section className="grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-4" aria-label="Writing collections">
+        <section
+          className="grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-4"
+          aria-label="Writing collections"
+        >
           <Link
             to="/poems"
             className="group rounded-xl bg-card p-4 sm:p-6 transition-colors hover:bg-primary/10 flex items-center gap-3"
@@ -243,7 +254,9 @@ function LibraryPage() {
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
                 {t("Poem")}
-                <span className="text-xs text-muted-foreground">{poemCount} {t("poems")}</span>
+                <span className="text-xs text-muted-foreground">
+                  {poemCount} {t("poems")}
+                </span>
               </h2>
             </div>
           </Link>
@@ -254,7 +267,9 @@ function LibraryPage() {
             <div>
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
                 {t("Journal")}
-                <span className="text-xs text-muted-foreground">{journalCount} {t("journal entries")}</span>
+                <span className="text-xs text-muted-foreground">
+                  {journalCount} {t("journal entries")}
+                </span>
               </h2>
             </div>
           </Link>
@@ -280,14 +295,15 @@ function LibraryPage() {
               <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
                 {t("Readings")}
                 <span className="text-xs text-muted-foreground">
-                  {readingEntries.length} {readingEntries.length === 1 ? t("reading") : t("readings")}
+                  {readingEntries.length}{" "}
+                  {readingEntries.length === 1 ? t("reading") : t("readings")}
                 </span>
               </h2>
             </div>
           </Link>
         </section>
 
-                <section className="mt-6 rounded-lg bg-card px-6 py-5">
+        <section className="mt-6 rounded-lg bg-card px-6 py-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-xl">
               <p className="text-xs uppercase text-muted-foreground">{t("Today's prompt")}</p>
@@ -329,131 +345,145 @@ function LibraryPage() {
                     )}
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="bottom" className="sm:side-right sm:w-96 max-h-[85vh] overflow-y-auto">
+                <SheetContent
+                  side="bottom"
+                  className="sm:side-right sm:w-96 max-h-[85vh] overflow-y-auto"
+                >
                   <SheetHeader>
-                <SheetTitle>{t("Filter")}</SheetTitle>
-                <SheetDescription>
-                  {t("Narrow your library by type, mood, and tags.")}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="space-y-6">
-                <div>
-                  <p className="mb-2 text-xs uppercase text-muted-foreground">Type</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(
-                      [
-                        { id: "all", label: t("all") },
-                        { id: "poem", label: t("poems") },
-                        { id: "journal", label: t("journals") },
-                        { id: "favorites", label: t("Favourites") },
-                        { id: "drafts", label: t("drafts") },
-                      ] as const
-                    ).map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setTab(item.id)}
-                        className={
-                          "shrink-0 rounded-full px-3.5 py-1 text-xs font-medium"
-                          + (tab === item.id
-                            ? " bg-accent text-primary-foreground"
-                            : " bg-secondary text-muted-foreground hover:text-foreground")
-                        }
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="mb-2 text-xs uppercase text-muted-foreground">{t("Mood")}</p>
-                  <div className="flex items-start gap-1.5 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => setMoodFilter(null)}
-                      className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary-foreground"
-                      aria-pressed={moodFilter === null}
-                    >
-                      Any
-                    </button>
-                    {PRIMARY_MOODS.map((mood) => (
-                      <MoodFilterButton
-                        key={mood.value}
-                        label={t(mood.label)}
-                        selected={moodFilter === mood.value}
-                        onClick={() => setMoodFilter(mood.value)}
-                      />
-                    ))}
-                    <button
-                      type="button"
-                      aria-label={showMoreMoods ? t("Fewer mood filters") : t("More mood filters")}
-                      aria-expanded={showMoreMoods}
-                      onClick={() => setShowMoreMoods((open) => !open)}
-                      className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                    >
-                      <ChevronDown className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`} />
-                    </button>
-                    {showMoreMoods &&
-                      MORE_MOODS.map((mood) => (
-                        <MoodFilterButton
-                          key={mood.value}
-                          label={t(mood.label)}
-                          selected={moodFilter === mood.value}
-                          onClick={() => setMoodFilter(mood.value)}
-                        />
-                      ))}
-                  </div>
-                </div>
-
-                {allTags.length > 0 && (
-                  <div>
-                    <p className="mb-2 text-xs uppercase text-muted-foreground">{t("Tags")}</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {activeTag && (
-                        <button
-                          type="button"
-                          onClick={() => setActiveTag(null)}
-                          className="rounded-full px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
-                        >
-                          {t("Clear tag")}
-                        </button>
-                      )}
-                      {allTags.map((tag) => (
-                        <button
-                          key={tag}
-                          type="button"
-                          onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-                          className={
-                            activeTag === tag
-                              ? "rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
-                              : "rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
-                          }
-                        >
-                          #{tag}
-                        </button>
-                      ))}
+                    <SheetTitle>{t("Filter")}</SheetTitle>
+                    <SheetDescription>
+                      {t("Narrow your library by type, mood, and tags.")}
+                    </SheetDescription>
+                  </SheetHeader>
+                  <div className="space-y-6">
+                    <div>
+                      <p className="mb-2 text-xs uppercase text-muted-foreground">Type</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {(
+                          [
+                            { id: "all", label: t("all") },
+                            { id: "poem", label: t("poems") },
+                            { id: "journal", label: t("journals") },
+                            { id: "favorites", label: t("Favourites") },
+                            { id: "drafts", label: t("drafts") },
+                          ] as const
+                        ).map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setTab(item.id)}
+                            className={
+                              "shrink-0 rounded-full px-3.5 py-1 text-xs font-medium" +
+                              (tab === item.id
+                                ? " bg-accent text-primary-foreground"
+                                : " bg-secondary text-muted-foreground hover:text-foreground")
+                            }
+                          >
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
+
+                    <div>
+                      <p className="mb-2 text-xs uppercase text-muted-foreground">{t("Mood")}</p>
+                      <div className="flex items-start gap-1.5 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => setMoodFilter(null)}
+                          className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary-foreground"
+                          aria-pressed={moodFilter === null}
+                        >
+                          Any
+                        </button>
+                        {PRIMARY_MOODS.map((mood) => (
+                          <MoodFilterButton
+                            key={mood.value}
+                            label={t(mood.label)}
+                            selected={moodFilter === mood.value}
+                            onClick={() => setMoodFilter(mood.value)}
+                          />
+                        ))}
+                        <button
+                          type="button"
+                          aria-label={
+                            showMoreMoods ? t("Fewer mood filters") : t("More mood filters")
+                          }
+                          aria-expanded={showMoreMoods}
+                          onClick={() => setShowMoreMoods((open) => !open)}
+                          className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        >
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`}
+                          />
+                        </button>
+                        {showMoreMoods &&
+                          MORE_MOODS.map((mood) => (
+                            <MoodFilterButton
+                              key={mood.value}
+                              label={t(mood.label)}
+                              selected={moodFilter === mood.value}
+                              onClick={() => setMoodFilter(mood.value)}
+                            />
+                          ))}
+                      </div>
+                    </div>
+
+                    {allTags.length > 0 && (
+                      <div>
+                        <p className="mb-2 text-xs uppercase text-muted-foreground">{t("Tags")}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {activeTag && (
+                            <button
+                              type="button"
+                              onClick={() => setActiveTag(null)}
+                              className="rounded-full px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+                            >
+                              {t("Clear tag")}
+                            </button>
+                          )}
+                          {allTags.map((tag) => (
+                            <button
+                              key={tag}
+                              type="button"
+                              onClick={() => setActiveTag(activeTag === tag ? null : tag)}
+                              className={
+                                activeTag === tag
+                                  ? "rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
+                                  : "rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+                              }
+                            >
+                              #{tag}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-              <SheetFooter>
-                <SheetClose asChild>
-                  <Button asChild type="button" size="sm" className="rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground">
-                    {t("Done")}
-                  </Button>
-                </SheetClose>
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
-    </section>
+                  <SheetFooter>
+                    <SheetClose asChild>
+                      <Button
+                        asChild
+                        type="button"
+                        size="sm"
+                        className="rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+                      >
+                        {t("Done")}
+                      </Button>
+                    </SheetClose>
+                  </SheetFooter>
+                </SheetContent>
+              </Sheet>
+            </div>
+          </div>
+        </section>
 
         {filtered.length === 0 ? (
           <div className="rounded-lg py-16 text-center">
             <p className="font-serif text-2xl text-foreground">
-              {allEntries.length === 0 ? t("Your finished pages will live here.") : t("No matching pages.")}
+              {allEntries.length === 0
+                ? t("Your finished pages will live here.")
+                : t("No matching pages.")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               {allEntries.length === 0
@@ -461,7 +491,17 @@ function LibraryPage() {
                 : t("Try clearing the search or switching filters.")}
             </p>
             {allEntries.length === 0 && (
-              <Button asChild size="sm" type="button" onClick={() => navigate({ to: "/write/new", search: { type: undefined, prompt: undefined, mood: undefined } })}>
+              <Button
+                asChild
+                size="sm"
+                type="button"
+                onClick={() =>
+                  navigate({
+                    to: "/write/new",
+                    search: { type: undefined, prompt: undefined, mood: undefined },
+                  })
+                }
+              >
                 {t("Write your first piece")}
               </Button>
             )}

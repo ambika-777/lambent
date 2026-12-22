@@ -1,7 +1,19 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { LogOut, Sun, Moon, Monitor, Type, TextQuote, KeyRound, PenLine } from "lucide-react";
+import {
+  LogOut,
+  Sun,
+  Moon,
+  Monitor,
+  Type,
+  TextQuote,
+  KeyRound,
+  PenLine,
+  RotateCcw,
+  Trash2,
+  FileMinus,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -11,9 +23,16 @@ import { Separator } from "@/components/ui/separator";
 import { useTheme, useFontSize, useLanguage, ThemeChoice } from "@/lib/preferences";
 import { LANGUAGES, type Language } from "@/lib/entries";
 import { Slider } from "@/components/ui/slider";
-import { PAGE_STYLES, type PageStyle, DEFAULT_PAGE_STYLE, notebookPreferenceQueryOptions, savePageStyle } from "@/lib/notebook-preferences";
-import { entriesQueryOptions } from "@/lib/entries";
+import {
+  PAGE_STYLES,
+  type PageStyle,
+  DEFAULT_PAGE_STYLE,
+  notebookPreferenceQueryOptions,
+  savePageStyle,
+} from "@/lib/notebook-preferences";
+import { entriesQueryOptions, deletedEntriesQueryOptions, updateEntry } from "@/lib/entries";
 import { t, writeUiLang, readUiLang, UiLang } from "@/lib/i18n";
+import { formatEntryDate } from "@/lib/entries";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   loader: ({ context }) => context.queryClient.ensureQueryData(notebookPreferenceQueryOptions),
@@ -40,7 +59,9 @@ function SettingsPage() {
   const [uiLang, setUiLangState] = useState<UiLang>(readUiLang());
   const [pageStyle, setPageStyleState] = useState<PageStyle>(DEFAULT_PAGE_STYLE);
   const [displayName, setDisplayName] = useState("");
-  const [saveNameStatus, setSaveNameStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveNameStatus, setSaveNameStatus] = useState<"idle" | "saving" | "saved" | "error">(
+    "idle",
+  );
   const [exportStatus, setExportStatus] = useState<"idle" | "exporting">("idle");
   const [signOutConfirm, setSignOutConfirm] = useState(false);
 
@@ -147,13 +168,21 @@ function SettingsPage() {
     }
   };
 
-  const themeChips: { value: ThemeChoice; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  const themeChips: {
+    value: ThemeChoice;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
     { value: "light", label: "Light", icon: Sun },
     { value: "dark", label: "Dark", icon: Moon },
     { value: "system", label: "Match phone", icon: Monitor },
   ];
 
-  const pageStyleChips: { value: PageStyle; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  const pageStyleChips: {
+    value: PageStyle;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
     { value: "academic", label: "Academic", icon: TextQuote },
     { value: "vintage", label: "Vintage", icon: Type },
     { value: "old-fashioned", label: "Old fashioned", icon: PenLine },
@@ -171,7 +200,9 @@ function SettingsPage() {
       </header>
 
       <main className="mx-auto max-w-2xl px-5 py-8 pb-24 sm:py-10 sm:pb-10">
-        <h1 className="text-3xl font-medium tracking-tight text-foreground mb-8">{t("Settings")}</h1>
+        <h1 className="text-3xl font-medium tracking-tight text-foreground mb-8">
+          {t("Settings")}
+        </h1>
 
         {/* Appearance section */}
         <section className="mb-10">
@@ -248,7 +279,11 @@ function SettingsPage() {
               />
               <span className="text-[10px] text-muted-foreground">28</span>
             </div>
-            <div className="rounded-lg border border-border/80 bg-card p-4 font-reading transition-all duration-200" style={{ fontSize: `${fontSize}px` }} aria-live="polite">
+            <div
+              className="rounded-lg border border-border/80 bg-card p-4 font-reading transition-all duration-200"
+              style={{ fontSize: `${fontSize}px` }}
+              aria-live="polite"
+            >
               {t("The quick brown fox")}
             </div>
           </div>
@@ -259,7 +294,11 @@ function SettingsPage() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-medium text-foreground">{t("Interface language")}</h2>
           </div>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Interface language")}>
+          <div
+            className="flex flex-wrap gap-2"
+            role="radiogroup"
+            aria-label={t("Interface language")}
+          >
             {(["en", "ne", "hi", "sa"] as UiLang[]).map((lang) => (
               <button
                 key={lang}
@@ -286,7 +325,11 @@ function SettingsPage() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-medium text-foreground">{t("Default language")}</h2>
           </div>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Default language")}>
+          <div
+            className="flex flex-wrap gap-2"
+            role="radiogroup"
+            aria-label={t("Default language")}
+          >
             {LANGUAGES.map(({ value, label }) => (
               <button
                 key={value}
@@ -334,7 +377,11 @@ function SettingsPage() {
               disabled={saveNameStatus === "saving" || displayName.trim() === ""}
               className="w-fit"
             >
-              {saveNameStatus === "saving" ? t("Save") : saveNameStatus === "saved" ? t("Done") : t("Save")}
+              {saveNameStatus === "saving"
+                ? t("Save")
+                : saveNameStatus === "saved"
+                  ? t("Done")
+                  : t("Save")}
             </Button>
           </div>
         </section>
@@ -361,6 +408,14 @@ function SettingsPage() {
           </div>
         </section>
 
+        {/* Recently deleted section */}
+        <section className="mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-medium text-foreground">{t("Recently deleted")}</h2>
+          </div>
+          <RecentlyDeletedSection />
+        </section>
+
         <Separator className="my-6" />
 
         {/* Account section */}
@@ -376,9 +431,7 @@ function SettingsPage() {
                 <KeyRound className="h-5 w-5 text-muted-foreground shrink-0" />
                 <div>
                   <p className="font-medium text-foreground">{t("Password")}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {user.email}
-                  </p>
+                  <p className="text-sm text-muted-foreground">{user.email}</p>
                 </div>
               </div>
               <Button size="sm" variant="outline" onClick={handleResetPassword}>
@@ -419,6 +472,88 @@ function SettingsPage() {
           </div>
         </section>
       </main>
+    </div>
+  );
+}
+
+function RecentlyDeletedSection() {
+  const queryClient = useQueryClient();
+  const { data: deletedEntries } = useQuery(deletedEntriesQueryOptions);
+
+  const restoreMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await updateEntry(id, { is_deleted: false });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["entries"] });
+      queryClient.invalidateQueries({ queryKey: ["entries", "deleted"] });
+      toast.success("Entry restored");
+    },
+    onError: () => {
+      toast.error("Could not restore entry");
+    },
+  });
+
+  const deleteForeverMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("entries").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["entries", "deleted"] });
+      toast.success("Entry permanently deleted");
+    },
+    onError: () => {
+      toast.error("Could not permanently delete entry");
+    },
+  });
+
+  if (deletedEntries?.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        <FileMinus className="h-10 w-10 mx-auto mb-2 opacity-50" />
+        <p>{t("No deleted entries")}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {deletedEntries?.map((entry) => (
+        <div
+          key={entry.id}
+          className="flex items-center justify-between gap-4 p-3 rounded-lg border border-border/50 bg-card"
+        >
+          <div className="flex-1 min-w-0">
+            <p className="font-medium text-foreground truncate">{entry.title || t("Untitled")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t(entry.type === "poem" ? "Poem" : entry.type === "journal" ? "Journal" : "Reading")}{" "}
+              • {formatEntryDate(entry.updated_at)}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => restoreMutation.mutate(entry.id)}
+              disabled={restoreMutation.isPending}
+              title={t("Restore")}
+            >
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => deleteForeverMutation.mutate(entry.id)}
+              disabled={deleteForeverMutation.isPending}
+              className="text-destructive hover:text-destructive hover:bg-destructive/10"
+              title={t("Delete forever")}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

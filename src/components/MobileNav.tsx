@@ -1,12 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { t } from "@/lib/i18n";
-import {
-  BookOpen,
-  Feather,
-  PenLine,
-  Settings,
-  Home,
-} from "lucide-react";
+import { BookOpen, Feather, PenLine, Settings, Home } from "lucide-react";
 import type { Register } from "@tanstack/react-router";
 
 interface NavItem {
@@ -18,7 +12,12 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Home", icon: Home },
-  { to: "/write/new", label: "Write", icon: PenLine, search: { type: undefined, prompt: undefined, mood: undefined } },
+  {
+    to: "/write/new",
+    label: "Write",
+    icon: PenLine,
+    search: { type: undefined, prompt: undefined, mood: undefined },
+  },
   { to: "/read", label: "Readings", icon: BookOpen },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
@@ -28,7 +27,8 @@ export function MobileNav() {
 
   function isActive(to: string): boolean {
     const p = location.pathname;
-    if (to === "/") return p === "/" || p === "/poems" || p === "/journal" || p.startsWith("/entry");
+    if (to === "/")
+      return p === "/" || p === "/poems" || p === "/journal" || p.startsWith("/entry");
     if (to === "/write/new") return p.startsWith("/write");
     return p === to;
   }
@@ -45,9 +45,7 @@ export function MobileNav() {
             search={item.search as never}
             className="flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors"
           >
-            <Icon
-              className={`h-4 w-4 ${active ? "text-primary" : "text-muted-foreground"}`}
-            />
+            <Icon className={`h-4 w-4 ${active ? "text-primary" : "text-muted-foreground"}`} />
             <span
               className={`leading-none ${active ? "text-primary" : "text-muted-foreground"}`}
               aria-current={active ? "page" : undefined}

@@ -41,10 +41,7 @@ export async function savePageStyle(pageStyle: PageStyle): Promise<NotebookPrefe
 
   const { data, error } = await supabase
     .from("notebook_preferences")
-    .upsert(
-      { user_id: user.id, page_style: pageStyle },
-      { onConflict: "user_id" },
-    )
+    .upsert({ user_id: user.id, page_style: pageStyle }, { onConflict: "user_id" })
     .select("user_id, page_style")
     .single();
   if (error) throw error;

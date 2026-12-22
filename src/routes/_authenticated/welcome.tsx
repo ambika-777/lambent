@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { t } from "@/lib/i18n";
-import { Select, SelectItem, SelectTrigger, SelectContent, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectItem,
+  SelectTrigger,
+  SelectContent,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/welcome")({
   head: () => ({
@@ -61,16 +67,23 @@ function WelcomePage() {
         <div className="mb-10 text-center">
           <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary">
             <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-              <path fill="currentColor" d="M12 3l9.02 8.98L15 21l-5-1.11L12 3zM12 4l-3.5 4.31L7 10l5.54-1.16L12 4zM2 4h4l2.93 8H5l2.94-8H2zm10 16H5l2.93-8H15l2.94 8z" />
+              <path
+                fill="currentColor"
+                d="M12 3l9.02 8.98L15 21l-5-1.11L12 3zM12 4l-3.5 4.31L7 10l5.54-1.16L12 4zM2 4h4l2.93 8H5l2.94-8H2zm10 16H5l2.93-8H15l2.94 8z"
+              />
             </svg>
           </div>
           <h1 className="text-4xl font-medium tracking-tight text-foreground">Kavitara</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t("Welcome to your notebook.")}
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{t("Welcome to your notebook.")}</p>
         </div>
 
-        <form onSubmit={e => { e.preventDefault(); void handleContinue(); }} className="rounded-lg border border-border bg-card p-6">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleContinue();
+          }}
+          className="rounded-lg border border-border bg-card p-6"
+        >
           <div className="space-y-4">
             <div>
               <Label htmlFor="name">Name</Label>
@@ -86,7 +99,9 @@ function WelcomePage() {
 
             <div>
               <Label htmlFor="writes">What do you write?</Label>
-              <Select onValueChange={(val) => setWrites(val as "poems" | "journal entries" | "both")}>
+              <Select
+                onValueChange={(val) => setWrites(val as "poems" | "journal entries" | "both")}
+              >
                 <SelectTrigger id="writes">
                   <SelectValue placeholder="Select writing type" />
                 </SelectTrigger>

@@ -50,11 +50,7 @@ export function DevanagariKeyboard({
   );
 
   return (
-    <div
-      ref={panelRef}
-      className="bg-background"
-      style={{ animation: "slideDown 150ms ease-out" }}
-    >
+    <div ref={panelRef} className="bg-background" style={{ animation: "slideDown 150ms ease-out" }}>
       <div className="mx-auto max-w-3xl px-5 py-3">
         <div className="flex flex-col gap-2">
           {/* Vowels */}
@@ -83,9 +79,27 @@ export function DevanagariKeyboard({
           </div>
           {/* Controls */}
           <div className="flex gap-2 mt-2">
-            <button type="button" onClick={onSpace} className="flex-1 rounded bg-secondary px-4 py-2 hover:bg-secondary/80 text-sm">Space</button>
-            <button type="button" onClick={onBackspace} className="flex-1 rounded bg-secondary px-4 py-2 hover:bg-secondary/80 text-sm">Backspace</button>
-            <button type="button" onClick={onClose} className="flex-1 rounded bg-secondary px-4 py-2 hover:bg-secondary/80 text-sm">Close</button>
+            <button
+              type="button"
+              onClick={onSpace}
+              className="flex-1 rounded bg-secondary px-4 py-2 hover:bg-secondary/80 text-sm"
+            >
+              Space
+            </button>
+            <button
+              type="button"
+              onClick={onBackspace}
+              className="flex-1 rounded bg-secondary px-4 py-2 hover:bg-secondary/80 text-sm"
+            >
+              Backspace
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded bg-secondary px-4 py-2 hover:bg-secondary/80 text-sm"
+            >
+              Close
+            </button>
           </div>
         </div>
       </div>

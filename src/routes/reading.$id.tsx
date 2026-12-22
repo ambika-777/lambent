@@ -9,9 +9,7 @@ export const Route = createFileRoute("/reading/$id")({
   loader: async ({ context, params }) => {
     let reading;
     try {
-      reading = await context.queryClient.ensureQueryData(
-        publicReadingQueryOptions(params.id)
-      );
+      reading = await context.queryClient.ensureQueryData(publicReadingQueryOptions(params.id));
     } catch {
       throw notFound();
     }
@@ -78,9 +76,7 @@ function ReadingPage() {
           <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
             <span>{reading.author_name}</span>
             <span>•</span>
-            <time dateTime={reading.published_at}>
-              {formatEntryDate(reading.published_at)}
-            </time>
+            <time dateTime={reading.published_at}>{formatEntryDate(reading.published_at)}</time>
           </div>
         </header>
 

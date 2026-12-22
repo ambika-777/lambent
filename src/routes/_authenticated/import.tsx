@@ -88,12 +88,14 @@ function ImportPage() {
     }
 
     // Filter out empty blocks (where both title and body are empty/whitespace)
-    const validBlocks = blocks.filter(
-      (b) => b.title.trim() || b.body.trim()
-    );
+    const validBlocks = blocks.filter((b) => b.title.trim() || b.body.trim());
 
     if (validBlocks.length === 0) {
-      toast.error(t("Please check your text format. Each block should have a title and body separated by '---'."));
+      toast.error(
+        t(
+          "Please check your text format. Each block should have a title and body separated by '---'.",
+        ),
+      );
       return;
     }
 
@@ -113,7 +115,7 @@ function ImportPage() {
             tags: [],
             is_draft: false,
             is_favorite: false,
-          }))
+          })),
         )
         .select("*");
 
@@ -135,7 +137,6 @@ function ImportPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-2xl mx-auto px-5 py-10">
-
         {/* Header */}
         <div className="mb-8 text-center">
           <nav className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start">
@@ -163,12 +164,19 @@ function ImportPage() {
         {/* Preview */}
         {blocks.length > 0 && (
           <div className="mb-6 p-4 rounded-lg border border-border/50 bg-card/50">
-            <h3 className="text-sm font-medium text-muted-foreground mb-2">Preview ({blocks.length} blocks found)</h3>
+            <h3 className="text-sm font-medium text-muted-foreground mb-2">
+              Preview ({blocks.length} blocks found)
+            </h3>
             <div className="space-y-2 text-xs text-muted-foreground">
               {blocks.map((b, i) => (
                 <div key={i} className="border-b border-border/50 pb-2">
-                  <strong>Block {i + 1}:</strong> <span className="font-medium">{b.title || '(untitled)'}</span>
-                  <div className="mt-1">{b.body ? `${b.body.substring(0, 80)}${b.body.length > 80 ? '...' : ''}` : '(no body)'}</div>
+                  <strong>Block {i + 1}:</strong>{" "}
+                  <span className="font-medium">{b.title || "(untitled)"}</span>
+                  <div className="mt-1">
+                    {b.body
+                      ? `${b.body.substring(0, 80)}${b.body.length > 80 ? "..." : ""}`
+                      : "(no body)"}
+                  </div>
                 </div>
               ))}
             </div>
@@ -183,7 +191,6 @@ function ImportPage() {
         >
           {isSaving ? "Saving..." : `Import ${blocks.length} poems`}
         </Button>
-
       </div>
     </div>
   );

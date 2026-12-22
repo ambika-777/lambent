@@ -22,6 +22,7 @@ export interface Entry {
   tags: string[];
   is_favorite: boolean;
   is_draft: boolean;
+  is_deleted: boolean;
   poet: string | null;
   source: string | null;
   language: Language;
@@ -40,7 +41,17 @@ export interface EntryVersion {
 
 export type EntryDraft = Pick<
   Entry,
-  "type" | "title" | "body" | "mood" | "tags" | "is_favorite" | "is_draft" | "poet" | "source" | "language"
+  | "type"
+  | "title"
+  | "body"
+  | "mood"
+  | "tags"
+  | "is_favorite"
+  | "is_draft"
+  | "is_deleted"
+  | "poet"
+  | "source"
+  | "language"
 >;
 
 export const PRIMARY_MOODS = [
@@ -74,12 +85,7 @@ export function entryTitle(entry: Entry): string {
 export function entriesToText(entries: Entry[]): string {
   return entries
     .map((e) => {
-      const typeLabel =
-        e.type === "reading"
-          ? "Reading"
-          : e.type === "poem"
-            ? "Poem"
-            : "Journal";
+      const typeLabel = e.type === "reading" ? "Reading" : e.type === "poem" ? "Poem" : "Journal";
       return [
         e.title || "Untitled",
         `${typeLabel} · ${formatEntryDate(e.created_at)}${e.mood ? ` · ${e.mood}` : ""}`,
@@ -110,7 +116,9 @@ export const WRITING_PROMPTS = [
 export function getDailyPrompt(offset = 0): string {
   const now = new Date();
   const daySeed = now.getFullYear() * 366 + now.getMonth() * 31 + now.getDate();
-  const idx = (((daySeed + offset) % WRITING_PROMPTS.length) + WRITING_PROMPTS.length) % WRITING_PROMPTS.length;
+  const idx =
+    (((daySeed + offset) % WRITING_PROMPTS.length) + WRITING_PROMPTS.length) %
+    WRITING_PROMPTS.length;
   return WRITING_PROMPTS[idx] ?? WRITING_PROMPTS[0];
 }
 
@@ -120,6 +128,20 @@ export const entriesQueryOptions = queryOptions({
     const { data, error } = await supabase
       .from("entries")
       .select("*")
+      .eq("is_deleted", false)
+      .order("updated_at", { ascending: false });
+    if (error) throw error;
+    return (data ?? []) as Entry[];
+  },
+});
+
+export const deletedEntriesQueryOptions = queryOptions({
+  queryKey: ["entries", "deleted"],
+  queryFn: async (): Promise<Entry[]> => {
+    const { data, error } = await supabase
+      .from("entries")
+      .select("*")
+      .eq("is_deleted", true)
       .order("updated_at", { ascending: false });
     if (error) throw error;
     return (data ?? []) as Entry[];
@@ -130,11 +152,7 @@ export function entryQueryOptions(id: string) {
   return queryOptions({
     queryKey: ["entries", id],
     queryFn: async (): Promise<Entry | null> => {
-      const { data, error } = await supabase
-        .from("entries")
-        .select("*")
-        .eq("id", id)
-        .maybeSingle();
+      const { data, error } = await supabase.from("entries").select("*").eq("id", id).maybeSingle();
       if (error) throw error;
       return (data as Entry | null) ?? null;
     },
@@ -168,10 +186,7 @@ export async function createEntry(input: Omit<EntryDraft, "is_favorite">): Promi
   return data as Entry;
 }
 
-export async function updateEntry(
-  id: string,
-  patch: Partial<EntryDraft>,
-): Promise<Entry> {
+export async function updateEntry(id: string, patch: Partial<EntryDraft>): Promise<Entry> {
   const {
     data: { user },
     error: authError,

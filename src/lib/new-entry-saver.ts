@@ -40,9 +40,7 @@ export function createNewEntrySaver({ create, update, onSaved, onFailed }: NewEn
         language: draft.language ?? "en",
       });
       entryId = created.id;
-      saved = draft.is_favorite
-        ? await update(created.id, { is_favorite: true })
-        : created;
+      saved = draft.is_favorite ? await update(created.id, { is_favorite: true }) : created;
     } else {
       saved = await update(entryId, draft);
     }
@@ -53,22 +51,24 @@ export function createNewEntrySaver({ create, update, onSaved, onFailed }: NewEn
   }
 
   function enqueue(draft: EntryDraft): Promise<Entry | void> {
-    const save = queue.catch(() => undefined).then(async () => {
-      try {
-        return await attempt(draft);
-      } catch (err) {
-        if (retries < BACKOFF_MS.length) {
-          retries += 1;
-          const delay = BACKOFF_MS[retries - 1];
-          if (delay !== undefined) await sleep(delay);
-          // Re-queue a retry of the same draft
-          return enqueue(draft);
+    const save = queue
+      .catch(() => undefined)
+      .then(async () => {
+        try {
+          return await attempt(draft);
+        } catch (err) {
+          if (retries < BACKOFF_MS.length) {
+            retries += 1;
+            const delay = BACKOFF_MS[retries - 1];
+            if (delay !== undefined) await sleep(delay);
+            // Re-queue a retry of the same draft
+            return enqueue(draft);
+          }
+          retries = 0;
+          onFailed?.(err);
+          throw err;
         }
-        retries = 0;
-        onFailed?.(err);
-        throw err;
-      }
-    });
+      });
 
     queue = save;
     return save;

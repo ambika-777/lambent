@@ -2,10 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { MOODS, type EntryDraft, type EntryType } from "@/lib/entries";
-import {
-  createNewEntrySaver,
-  defaultNewEntrySaverOptions,
-} from "@/lib/new-entry-saver";
+import { createNewEntrySaver, defaultNewEntrySaverOptions } from "@/lib/new-entry-saver";
 import { EntryEditor } from "@/components/EntryEditor";
 import { toast } from "sonner";
 
@@ -46,7 +43,8 @@ function NewEntryPage() {
 
   // Determine initial write type from user metadata
   const initialWriteType = user?.user_metadata?.["writes"];
-  const initialType = initialWriteType === "journal" ? "journal" : initialWriteType === "both" ? "poem" : "poem";
+  const initialType =
+    initialWriteType === "journal" ? "journal" : initialWriteType === "both" ? "poem" : "poem";
 
   return (
     <NewEntrySession

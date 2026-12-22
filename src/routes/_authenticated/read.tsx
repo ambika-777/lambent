@@ -34,9 +34,7 @@ function ReadPage() {
   const { data: publicReadings, error: publicReadingsError } = useQuery(publicReadingsQueryOptions);
   const queryClient = useQueryClient();
 
-  const readingEntries = entries.filter(
-    (entry) => entry.type === "reading" && !entry.is_draft,
-  );
+  const readingEntries = entries.filter((entry) => entry.type === "reading" && !entry.is_draft);
 
   return (
     <div className="min-h-screen bg-background">
@@ -86,17 +84,20 @@ function ReadPage() {
           <div className="mt-16 rounded-lg border border-destructive/50 bg-destructive/10 p-5 text-center">
             <p className="text-sm text-destructive">{t("Could not load public readings.")}</p>
           </div>
-        ) : publicReadings && publicReadings.length > 0 && (
-          <section className="mt-16">
-            <h2 className="mt-4 mb-6 text-2xl font-medium tracking-tight text-foreground">
-              {t("Everyone's")}
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {publicReadings.map((reading) => (
-                <PublicReadingCard key={reading.entry_id} reading={reading} />
-              ))}
-            </div>
-          </section>
+        ) : (
+          publicReadings &&
+          publicReadings.length > 0 && (
+            <section className="mt-16">
+              <h2 className="mt-4 mb-6 text-2xl font-medium tracking-tight text-foreground">
+                {t("Everyone's")}
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {publicReadings.map((reading) => (
+                  <PublicReadingCard key={reading.entry_id} reading={reading} />
+                ))}
+              </div>
+            </section>
+          )
         )}
       </main>
       <MobileNav />

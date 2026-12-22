@@ -3,9 +3,34 @@ import { X } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 const STOP_WORDS = new Set([
-  "the", "a", "be", "it", "by", "my", "so", "go", "do", "to",
-  "of", "in", "on", "is", "at", "or", "an", "and", "but", "for",
-  "if", "we", "he", "she", "me", "us", "you", "i"
+  "the",
+  "a",
+  "be",
+  "it",
+  "by",
+  "my",
+  "so",
+  "go",
+  "do",
+  "to",
+  "of",
+  "in",
+  "on",
+  "is",
+  "at",
+  "or",
+  "an",
+  "and",
+  "but",
+  "for",
+  "if",
+  "we",
+  "he",
+  "she",
+  "me",
+  "us",
+  "you",
+  "i",
 ]);
 
 const CACHE: Record<string, RhymeData> = {};
@@ -28,7 +53,7 @@ interface WordResult {
 
 function extractFreq(tags?: string[]): number | undefined {
   if (!tags) return undefined;
-  const freqTag = tags.find(t => t.startsWith("f:"));
+  const freqTag = tags.find((t) => t.startsWith("f:"));
   if (!freqTag) return undefined;
   const freq = parseFloat(freqTag.slice(2));
   return isNaN(freq) ? undefined : freq;
@@ -36,10 +61,10 @@ function extractFreq(tags?: string[]): number | undefined {
 
 async function fetchWords(
   word: string,
-  rel: "rel_rhy" | "rel_nry" | "rel_syn" | "rel_ant" | "ml"
+  rel: "rel_rhy" | "rel_nry" | "rel_syn" | "rel_ant" | "ml",
 ): Promise<WordResult[]> {
   const res = await fetch(
-    `https://api.datamuse.com/words?${rel}=${encodeURIComponent(word)}&max=200&md=f`
+    `https://api.datamuse.com/words?${rel}=${encodeURIComponent(word)}&max=200&md=f`,
   );
   if (!res.ok) throw new Error("no connection");
   return res.json();
@@ -53,7 +78,7 @@ function countSyllables(word: string): number {
 async function fetchTargetSyllables(word: string): Promise<number | undefined> {
   try {
     const res = await fetch(
-      `https://api.datamuse.com/words?sp=${encodeURIComponent(word)}&md=s&max=1`
+      `https://api.datamuse.com/words?sp=${encodeURIComponent(word)}&md=s&max=1`,
     );
     if (!res.ok) return undefined;
     const results = await res.json();
@@ -64,11 +89,7 @@ async function fetchTargetSyllables(word: string): Promise<number | undefined> {
   }
 }
 
-function filterAndRank(
-  word: string,
-  results: WordResult[],
-  targetSyllables: number
-): string[] {
+function filterAndRank(word: string, results: WordResult[], targetSyllables: number): string[] {
   const seen = new Set<string>();
   return results
     .filter((r) => {
@@ -99,7 +120,7 @@ function filterByFreqAndSyllables(
   results: WordResult[],
   minSyllables: number,
   maxFreq: number,
-  minFreq: number
+  minFreq: number,
 ): string[] {
   const seen = new Set<string>();
   return results
@@ -153,11 +174,7 @@ interface RhymePanelProps {
   onInsert: (word: string) => void;
 }
 
-export function RhymePanel({
-  isOpen,
-  onClose,
-  onInsert,
-}: RhymePanelProps) {
+export function RhymePanel({ isOpen, onClose, onInsert }: RhymePanelProps) {
   const [word, setWord] = useState("");
   const [data, setData] = useState<RhymeData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -276,13 +293,9 @@ export function RhymePanel({
           </button>
         </div>
 
-        {loading && (
-          <div className="mt-3 text-sm text-muted-foreground">{t("loading…")}</div>
-        )}
+        {loading && <div className="mt-3 text-sm text-muted-foreground">{t("loading…")}</div>}
 
-        {error && (
-          <div className="mt-3 text-sm text-muted-foreground">{t("no connection")}</div>
-        )}
+        {error && <div className="mt-3 text-sm text-muted-foreground">{t("no connection")}</div>}
 
         {!loading && !error && data && (
           <>
@@ -295,10 +308,10 @@ export function RhymePanel({
                     type="button"
                     onClick={() => setMode(label)}
                     className={
-                    label === mode
-                      ? "text-xs text-foreground border-b border-foreground/60 pb-0.5"
-                      : "text-xs text-muted-foreground"
-                  }
+                      label === mode
+                        ? "text-xs text-foreground border-b border-foreground/60 pb-0.5"
+                        : "text-xs text-muted-foreground"
+                    }
                   >
                     {t(label)}
                   </button>
@@ -348,9 +361,16 @@ export function RhymePanel({
           </>
         )}
 
-        {!loading && !error && data && !data.rhymes.length && !data.nearRhymes.length && !data.synonyms.length && !data.antonyms.length && !data.related.length && (
-          <div className="mt-3 text-sm text-muted-foreground">{t("nothing for this word.")}</div>
-        )}
+        {!loading &&
+          !error &&
+          data &&
+          !data.rhymes.length &&
+          !data.nearRhymes.length &&
+          !data.synonyms.length &&
+          !data.antonyms.length &&
+          !data.related.length && (
+            <div className="mt-3 text-sm text-muted-foreground">{t("nothing for this word.")}</div>
+          )}
       </div>
     </div>
   );

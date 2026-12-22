@@ -58,7 +58,8 @@ export function useLanguage(): [Language, (language: Language) => void] {
       }
     }
     window.addEventListener("kavitara-preferences-change", handleChange as EventListener);
-    return () => window.removeEventListener("kavitara-preferences-change", handleChange as EventListener);
+    return () =>
+      window.removeEventListener("kavitara-preferences-change", handleChange as EventListener);
   }, []);
 
   const setLanguageCallback = useCallback((newLanguage: Language) => {
@@ -162,7 +163,8 @@ export function useThemeChoice(): [ThemeChoice, (theme: ThemeChoice) => void] {
       }
     }
     window.addEventListener("kavitara-preferences-change", handleChange as EventListener);
-    return () => window.removeEventListener("kavitara-preferences-change", handleChange as EventListener);
+    return () =>
+      window.removeEventListener("kavitara-preferences-change", handleChange as EventListener);
   }, []);
 
   const setThemeCallback = useCallback((newTheme: ThemeChoice) => {
@@ -186,7 +188,8 @@ export function useFontSize(): [number, (fontSize: number) => void] {
       }
     }
     window.addEventListener("kavitara-preferences-change", handleChange as EventListener);
-    return () => window.removeEventListener("kavitara-preferences-change", handleChange as EventListener);
+    return () =>
+      window.removeEventListener("kavitara-preferences-change", handleChange as EventListener);
   }, []);
 
   const setFontSizeCallback = useCallback((newFontSize: number) => {

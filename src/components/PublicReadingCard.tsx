@@ -9,9 +9,7 @@ export function PublicReadingCard({ reading }: { reading: PublicReading }) {
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-1">
-            <span className="text-[11px] uppercase text-muted-foreground">
-              {t("Reading")}
-            </span>
+            <span className="text-[11px] uppercase text-muted-foreground">{t("Reading")}</span>
             <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-secondary-foreground">
               {t("Public")}
             </span>
@@ -22,11 +20,7 @@ export function PublicReadingCard({ reading }: { reading: PublicReading }) {
           <h3 className="text-2xl font-medium text-foreground group-hover:text-primary">
             {reading.title}
           </h3>
-          {reading.poet && (
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              — {reading.poet}
-            </p>
-          )}
+          {reading.poet && <p className="mt-1.5 text-sm text-muted-foreground">— {reading.poet}</p>}
         </Link>
         <p className="mt-3 text-[11px] uppercase text-muted-foreground">
           {formatEntryDate(reading.published_at)}

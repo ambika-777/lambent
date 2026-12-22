@@ -2,9 +2,34 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 const STOP_WORDS = new Set([
-  "the", "a", "be", "it", "by", "my", "so", "go", "do", "to",
-  "of", "in", "on", "is", "at", "or", "an", "and", "but", "for",
-  "if", "we", "he", "she", "me", "us", "you", "i"
+  "the",
+  "a",
+  "be",
+  "it",
+  "by",
+  "my",
+  "so",
+  "go",
+  "do",
+  "to",
+  "of",
+  "in",
+  "on",
+  "is",
+  "at",
+  "or",
+  "an",
+  "and",
+  "but",
+  "for",
+  "if",
+  "we",
+  "he",
+  "she",
+  "me",
+  "us",
+  "you",
+  "i",
 ]);
 
 type Mode = "rhymes" | "near" | "phrases" | "meaning";
@@ -41,8 +66,13 @@ interface WordData {
 
 const CACHE: Record<string, WordData> = {};
 
-async function fetchWords(word: string, rel: "rel_rhy" | "rel_nry" | "rel_syn" | "ml"): Promise<WordResult[]> {
-  const res = await fetch(`https://api.datamuse.com/words?${rel}=${encodeURIComponent(word)}&max=60&md=f`);
+async function fetchWords(
+  word: string,
+  rel: "rel_rhy" | "rel_nry" | "rel_syn" | "ml",
+): Promise<WordResult[]> {
+  const res = await fetch(
+    `https://api.datamuse.com/words?${rel}=${encodeURIComponent(word)}&max=60&md=f`,
+  );
   if (!res.ok) throw new Error("no connection");
   return res.json();
 }
@@ -154,7 +184,11 @@ export function RhymePanel({ isOpen, onClose, editorRef, body, onInsert }: Rhyme
   useEffect(() => {
     if (!isOpen) return;
     const atCursor = wordAtCursor();
-    const last = body.trim().match(/([a-zA-Z']+)\s*$/)?.[1]?.toLowerCase() ?? "";
+    const last =
+      body
+        .trim()
+        .match(/([a-zA-Z']+)\s*$/)?.[1]
+        ?.toLowerCase() ?? "";
     const start = atCursor || last;
     setWord(start);
     if (start) search(start);
@@ -190,9 +224,12 @@ export function RhymePanel({ isOpen, onClose, editorRef, body, onInsert }: Rhyme
     };
   }, [isOpen, onClose]);
 
-  useEffect(() => () => {
-    if (debounceRef.current) window.clearTimeout(debounceRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (debounceRef.current) window.clearTimeout(debounceRef.current);
+    },
+    [],
+  );
 
   if (!isOpen) return null;
 

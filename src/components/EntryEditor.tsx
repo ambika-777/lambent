@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, ChevronDown, Star, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Star, Trash2, X, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import {
   LANGUAGES,
@@ -380,7 +380,10 @@ export function EntryEditor({
           </Link>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="hidden sm:block text-xs text-muted-foreground transition-opacity duration-300" aria-live="polite">
+            <span
+              className="hidden sm:block text-xs text-muted-foreground transition-opacity duration-300"
+              aria-live="polite"
+            >
               {saveState === "saving" ? t("Saving") : saveState === "saved" ? t("Saved") : ""}
             </span>
 
@@ -479,21 +482,65 @@ export function EntryEditor({
                       <Trash2 className="h-4 w-4 text-muted-foreground" />
                     </Button>
                   ))}
+                {confirmDelete && onDelete && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-5">
+                    <div
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="delete-confirm-title"
+                      className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
+                    >
+                      <div className="flex items-center gap-3 text-destructive mb-4">
+                        <AlertTriangle className="h-6 w-6 shrink-0" />
+                        <h2 id="delete-confirm-title" className="text-2xl font-medium">
+                          {t("Delete this piece?")}
+                        </h2>
+                      </div>
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                        {t(
+                          "It will move to Recently deleted in Settings. You can restore it from there, or delete it forever.",
+                        )}
+                      </p>
+                      {isPublished && (
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                          {t("If published, it will also be removed from public readings.")}
+                        </p>
+                      )}
+                      <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setConfirmDelete(false)}
+                        >
+                          {t("Cancel")}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          onClick={() => {
+                            setConfirmDelete(false);
+                            onDelete();
+                          }}
+                        >
+                          {t("Delete")}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </>
             )}
 
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleDone}
-              disabled={doneSaving}
-            >
+            <Button type="button" size="sm" onClick={handleDone} disabled={doneSaving}>
               <Check className="h-4 w-4" />
               {doneSaving ? t("Finishing…") : t("Done")}
             </Button>
           </div>
         </div>
-        <span className="block px-5 pb-2 text-right text-[11px] text-muted-foreground sm:hidden" aria-live="polite">
+        <span
+          className="block px-5 pb-2 text-right text-[11px] text-muted-foreground sm:hidden"
+          aria-live="polite"
+        >
           {saveState === "saving" ? t("Saving…") : saveState === "saved" ? t("Saved") : ""}
         </span>
       </header>
@@ -727,7 +774,9 @@ export function EntryEditor({
               {t("Make this public?")}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {t("Anyone with an account will be able to read this. You can take it back down any time.")}
+              {t(
+                "Anyone with an account will be able to read this. You can take it back down any time.",
+              )}
             </p>
             <p className="mt-4 text-sm text-foreground">
               {t("Published as:")} {publishAuthorName ?? t("Anonymous")}
@@ -774,7 +823,9 @@ export function EntryEditor({
               {t("Make your masterpiece private?")}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {t("It leaves Readings and only you can see it again. You can publish it again any time.")}
+              {t(
+                "It leaves Readings and only you can see it again. You can publish it again any time.",
+              )}
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button

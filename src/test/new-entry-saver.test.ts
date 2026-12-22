@@ -76,9 +76,21 @@ describe("new entry autosave", () => {
     expect(create).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledTimes(3);
     expect(update.mock.calls.every(([id]) => id === "entry-1")).toBe(true);
-    expect(update).toHaveBeenNthCalledWith(1, "entry-1", expect.objectContaining({ mood: "hopeful" }));
-    expect(update).toHaveBeenNthCalledWith(2, "entry-1", expect.objectContaining({ type: "journal" }));
-    expect(update).toHaveBeenNthCalledWith(3, "entry-1", expect.objectContaining({ tags: ["night"] }));
+    expect(update).toHaveBeenNthCalledWith(
+      1,
+      "entry-1",
+      expect.objectContaining({ mood: "hopeful" }),
+    );
+    expect(update).toHaveBeenNthCalledWith(
+      2,
+      "entry-1",
+      expect.objectContaining({ type: "journal" }),
+    );
+    expect(update).toHaveBeenNthCalledWith(
+      3,
+      "entry-1",
+      expect.objectContaining({ tags: ["night"] }),
+    );
   });
 
   it("marks the same entry as finished when Done is pressed", async () => {
