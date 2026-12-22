@@ -196,7 +196,7 @@ function EntryDetailPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border/70">
+      <header className="bg-background">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
           <Link
             to="/"
@@ -302,7 +302,7 @@ function EntryDetailPage() {
                     type="button"
                     onClick={() => restoreVersion(version)}
                     disabled={restoring === version.id}
-                    className="w-full flex flex-col gap-2 rounded border border-input bg-background p-3 text-left text-sm text-foreground transition-colors hover:bg-accent disabled:opacity-50 disabled:pointer-events-none"
+                    className="w-full flex flex-col gap-2 rounded bg-background p-3 text-left text-sm text-foreground transition-colors hover:bg-accent disabled:opacity-50 disabled:pointer-events-none"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{formatEntryDate(version.created_at)}</span>
@@ -356,7 +356,7 @@ function EntryDetailPage() {
         )}
 
         {entry.tags.length > 0 && (
-          <div className="mt-12 flex flex-wrap gap-2 border-t border-border/70 pt-5">
+          <div className="mt-12 flex flex-wrap gap-2 pt-5">
             {entry.tags.map((tag) => (
               <span
                 key={tag}
