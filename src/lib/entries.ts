@@ -329,7 +329,6 @@ export async function publishEntry(entryId: string): Promise<void> {
     .from("public_readings")
     .insert({
       entry_id: entry.id,
-      user_id: entry.user_id,
       author_name: authorName,
       title: entry.title,
       body: entry.body,
