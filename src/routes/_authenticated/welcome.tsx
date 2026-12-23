@@ -63,7 +63,7 @@ function WelcomePage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
-      <div className="w-full max-sm:max-w-sm">
+      <div className="w-full max-w-sm">
         <div className="mb-10 text-center">
           <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary">
             <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">

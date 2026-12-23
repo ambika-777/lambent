@@ -1,15 +1,13 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery, useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, PenLine } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import { t } from "@/lib/i18n";
-import { entriesQueryOptions, publicReadingsQueryOptions, type PublicReading } from "@/lib/entries";
-import { EntryCard } from "@/components/EntryCard";
+import { publicReadingsQueryOptions, type PublicReading } from "@/lib/entries";
 import { PublicReadingCard } from "@/components/PublicReadingCard";
-import { Button } from "@/components/ui/button";
 import { MobileNav } from "@/components/MobileNav";
 
 export const Route = createFileRoute("/_authenticated/read")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(entriesQueryOptions),
+  loader: async ({ context }) => context.queryClient.ensureQueryData(publicReadingsQueryOptions),
   head: () => ({
     meta: [
       { title: t("Readings — Kavitara") },
@@ -30,11 +28,7 @@ export const Route = createFileRoute("/_authenticated/read")({
 });
 
 function ReadPage() {
-  const { data: entries } = useSuspenseQuery(entriesQueryOptions);
   const { data: publicReadings, error: publicReadingsError } = useQuery(publicReadingsQueryOptions);
-  const queryClient = useQueryClient();
-
-  const readingEntries = entries.filter((entry) => entry.type === "reading" && !entry.is_draft);
 
   return (
     <div className="min-h-screen bg-background">
@@ -47,12 +41,6 @@ function ReadPage() {
             <ArrowLeft className="h-4 w-4" />
             {t("Library")}
           </Link>
-          <Button asChild size="sm">
-            <Link to="/read/new">
-              <PenLine className="h-4 w-4" />
-              {t("Add a reading")}
-            </Link>
-          </Button>
         </div>
       </header>
 
@@ -62,23 +50,8 @@ function ReadPage() {
           {t("Readings")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {readingEntries.length} {t(readingEntries.length === 1 ? "reading" : "readings")}
+          {t("Everyone's readings")}
         </p>
-
-        {readingEntries.length === 0 ? (
-          <div className="mt-10 rounded-lg border border-dashed border-border py-16 text-center">
-            <p className="font-serif text-2xl text-foreground">{t("A fresh page is waiting.")}</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("Finished readings will live here.")}
-            </p>
-          </div>
-        ) : (
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {readingEntries.map((entry) => (
-              <EntryCard key={entry.id} entry={entry} />
-            ))}
-          </div>
-        )}
 
         {publicReadingsError ? (
           <div className="mt-16 rounded-lg border border-destructive/50 bg-destructive/10 p-5 text-center">

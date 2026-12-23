@@ -463,7 +463,6 @@ function LibraryPage() {
                   <SheetFooter>
                     <SheetClose asChild>
                       <Button
-                        asChild
                         type="button"
                         size="sm"
                         className="rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
@@ -492,7 +491,6 @@ function LibraryPage() {
             </p>
             {allEntries.length === 0 && (
               <Button
-                asChild
                 size="sm"
                 type="button"
                 onClick={() =>
