@@ -307,6 +307,39 @@ export async function publishReading(entryId: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function publishEntry(entryId: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { data: entry, error: fetchError } = await publicReadingsClient
+    .from("entries")
+    .select("*")
+    .eq("id", entryId)
+    .maybeSingle();
+  if (fetchError) throw fetchError;
+  if (!entry) throw new Error("Entry not found.");
+
+  const authorName =
+    user?.user_metadata?.["display_name"] ??
+    user?.user_metadata?.["full_name"] ??
+    "Anonymous";
+
+  const { error: insertError } = await publicReadingsClient
+    .from("public_readings")
+    .insert({
+      entry_id: entry.id,
+      user_id: entry.user_id,
+      author_name: authorName,
+      title: entry.title,
+      body: entry.body,
+      poet: entry.poet,
+      source: entry.source,
+      language: entry.language as "en" | "ne" | "hi" | "sa",
+    });
+  if (insertError) throw insertError;
+}
+
 export async function unpublishReading(entryId: string): Promise<void> {
   const { error } = await publicReadingsClient.rpc("unpublish_reading", { p_entry_id: entryId });
   if (error) throw error;

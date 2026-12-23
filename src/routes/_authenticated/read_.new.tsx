@@ -232,7 +232,7 @@ function ReadNewPage() {
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {t(
-                  "Anyone with an account will be able to read this. You can take it back down any time.",
+                  "Anyone with the link can read this. You can take it back down any time.",
                 )}
               </p>
               <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

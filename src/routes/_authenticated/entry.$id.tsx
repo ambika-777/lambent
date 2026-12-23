@@ -10,7 +10,7 @@ import {
   formatEntryDate,
   getEntryVersions,
   isEntryPublished,
-  publishReading,
+  publishEntry,
   restoreEntryVersionFromFields,
   type EntryDraft,
   type EntryVersion,
@@ -180,12 +180,12 @@ function EntryDetailPage() {
 
   async function handlePublish() {
     try {
-      await publishReading(entry.id);
+      await publishEntry(entry.id);
       setIsPublished(true);
       toast.success(t("Published"));
       queryClient.invalidateQueries({ queryKey: ["public_readings"] });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("Could not publish reading."));
+      toast.error(err instanceof Error ? err.message : t("Could not publish entry."));
       throw err;
     }
   }
@@ -439,7 +439,7 @@ function EntryDetailPage() {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               {t(
-                "Anyone with an account will be able to read this. You can take it back down any time.",
+                "Anyone with the link can read this. You can take it back down any time.",
               )}
             </p>
             <p className="mt-4 text-sm text-foreground">
@@ -453,7 +453,7 @@ function EntryDetailPage() {
                 type="button"
                 onClick={() => {
                   setPublishConfirm(false);
-                  publishReading(entry.id)
+                  publishEntry(entry.id)
                     .then(() => {
                       setIsPublished(true);
                       toast.success(t("Published"));
@@ -462,7 +462,7 @@ function EntryDetailPage() {
                     })
                     .catch((err) => {
                       toast.error(
-                        err instanceof Error ? err.message : t("Could not publish reading."),
+                        err instanceof Error ? err.message : t("Could not publish entry."),
                       );
                     });
                 }}

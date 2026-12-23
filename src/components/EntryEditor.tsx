@@ -775,7 +775,7 @@ export function EntryEditor({
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               {t(
-                "Anyone with an account will be able to read this. You can take it back down any time.",
+                "Anyone with the link can read this. You can take it back down any time.",
               )}
             </p>
             <p className="mt-4 text-sm text-foreground">
