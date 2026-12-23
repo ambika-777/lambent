@@ -249,11 +249,13 @@ function LibraryPage() {
         >
           <Link
             to="/poems"
-            className="group rounded-xl bg-card p-4 sm:p-6 transition-colors hover:bg-primary/10 flex items-center gap-3"
+            className="group rounded-xl bg-card p-4 sm:p-6 flex items-center gap-3"
           >
             <div>
-              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
-                {t("Poem")}
+              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground">
+                <span className="relative inline-block group-hover:text-maroon after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:bg-maroon after:scale-x-0 after:origin-left after:transition-transform after:duration-300 after:group-hover:scale-x-100">
+                  {t("Poem")}
+                </span>
                 <span className="text-xs text-muted-foreground">
                   {poemCount} {t("poems")}
                 </span>
@@ -262,11 +264,13 @@ function LibraryPage() {
           </Link>
           <Link
             to="/journal"
-            className="group rounded-xl bg-card p-4 sm:p-6 transition-colors hover:bg-primary/10 flex items-center gap-3"
+            className="group rounded-xl bg-card p-4 sm:p-6 flex items-center gap-3"
           >
             <div>
-              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
-                {t("Journal")}
+              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground">
+                <span className="relative inline-block group-hover:text-maroon after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:bg-maroon after:scale-x-0 after:origin-left after:transition-transform after:duration-300 after:group-hover:scale-x-100">
+                  {t("Journal")}
+                </span>
                 <span className="text-xs text-muted-foreground">
                   {journalCount} {t("journal entries")}
                 </span>
@@ -276,11 +280,13 @@ function LibraryPage() {
           <Link
             to="/"
             onClick={() => setTab("drafts")}
-            className="group rounded-xl bg-card p-4 sm:p-6 transition-colors hover:bg-primary/10 flex items-center gap-3"
+            className="group rounded-xl bg-card p-4 sm:p-6 flex items-center gap-3"
           >
             <div>
-              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
-                {t("Draft")}
+              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground">
+                <span className="relative inline-block group-hover:text-maroon after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:bg-maroon after:scale-x-0 after:origin-left after:transition-transform after:duration-300 after:group-hover:scale-x-100">
+                  {t("Draft")}
+                </span>
                 <span className="text-xs text-muted-foreground">
                   {drafts.length} {drafts.length === 1 ? t("draft") : t("drafts")}
                 </span>
@@ -289,11 +295,13 @@ function LibraryPage() {
           </Link>
           <Link
             to="/read"
-            className="group rounded-xl bg-card p-4 sm:p-6 transition-colors hover:bg-primary/10 flex items-center gap-3"
+            className="group rounded-xl bg-card p-4 sm:p-6 flex items-center gap-3"
           >
             <div>
-              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
-                {t("Readings")}
+              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground">
+                <span className="relative inline-block group-hover:text-maroon after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:bg-maroon after:scale-x-0 after:origin-left after:transition-transform after:duration-300 after:group-hover:scale-x-100">
+                  {t("Readings")}
+                </span>
                 <span className="text-xs text-muted-foreground">
                   {readingEntries.length}{" "}
                   {readingEntries.length === 1 ? t("reading") : t("readings")}
