@@ -4,6 +4,12 @@ import { t } from "@/lib/i18n";
 import type { PublicReading } from "@/lib/entries";
 
 export function PublicReadingCard({ reading }: { reading: PublicReading }) {
+  const displayTitle =
+    (reading.title && reading.title.trim()) ||
+    (reading.author_name && reading.author_name.trim()) ||
+    (reading.body ? reading.body.split("\n")[0].trim() : "") ||
+    t("Untitled");
+
   return (
     <article className="group flex h-full flex-col justify-between rounded-lg bg-card p-5 transition-colors">
       <div>
@@ -18,7 +24,7 @@ export function PublicReadingCard({ reading }: { reading: PublicReading }) {
 
         <Link to="/reading/$id" params={{ id: reading.entry_id }} className="mt-3 block">
           <h3 className="text-2xl font-medium text-foreground group-hover:text-primary">
-            {reading.title}
+            {displayTitle}
           </h3>
           {reading.poet && <p className="mt-1.5 text-sm text-muted-foreground">— {reading.poet}</p>}
         </Link>

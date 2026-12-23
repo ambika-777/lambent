@@ -179,7 +179,12 @@ function LibraryPage() {
   async function handleSignOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
-    window.localStorage.removeItem("kavitara.draft.new");
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith("kavitara.draft.")) keysToRemove.push(key);
+    }
+    for (const key of keysToRemove) window.localStorage.removeItem(key);
     await supabase.auth.signOut();
     navigate({ to: "/auth", search: { redirect: undefined }, replace: true });
   }

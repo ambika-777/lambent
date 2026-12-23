@@ -277,6 +277,13 @@ export function EntryEditor({
           persistDraft();
           if (saved && saved.id) entryIdRef.current = saved.id;
           if (saved && entryIdRef.current) clearPersistedDraft();
+          // A new piece's draft lives under kavitara.draft.new; clear it once saved
+          // so the next new piece does not reopen pre-filled with this one.
+          try {
+            window.localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}new`);
+          } catch {
+            // best effort
+          }
         })
         .catch((err) => {
           setSaveState("error");
@@ -327,6 +334,11 @@ export function EntryEditor({
       await onDone({ ...currentDraft(), is_draft: false });
       setSaveState("saved");
       clearPersistedDraft();
+      try {
+        window.localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}new`);
+      } catch {
+        // best effort
+      }
       toast.success(t("Saved"));
     } catch (err) {
       setSaveState("error");
