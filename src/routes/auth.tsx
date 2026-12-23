@@ -108,7 +108,12 @@ function AuthPage() {
           return;
         }
         if (data.session) {
-          navigate({ to: safeRedirect(rawRedirect) as "/", replace: true });
+          const displayName = data.user.user_metadata["display_name"];
+          if (!displayName || displayName.trim() === "") {
+            navigate({ to: "/welcome", replace: true });
+          } else {
+            navigate({ to: safeRedirect(rawRedirect) as "/", replace: true });
+          }
         } else {
           setConfirmSent(true);
         }
