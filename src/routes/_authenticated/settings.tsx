@@ -155,6 +155,7 @@ function SettingsPage() {
   const handleSignOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
+    window.localStorage.removeItem("kavitara.draft.new");
     await supabase.auth.signOut();
     navigate({ to: "/auth", search: { redirect: undefined }, replace: true });
   };
