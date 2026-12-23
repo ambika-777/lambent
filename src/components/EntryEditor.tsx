@@ -292,8 +292,8 @@ export function EntryEditor({
       request
         .then((saved) => {
           setSaveState("saved");
-          persistDraft();
           if (saved && saved.id) entryIdRef.current = saved.id;
+          persistDraft();
           // keep mirror; only remove the stale "new" key after first save
           try {
             window.localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}new`);

@@ -39,6 +39,12 @@ export function EntryCard({ entry, isPublished }: { entry: Entry; isPublished?: 
       await updateEntry(entry.id, { is_deleted: true });
     },
     onSuccess: () => {
+      // Clear local draft mirror
+      try {
+        window.localStorage.removeItem(`kavitara.draft.${entry.id}`);
+      } catch {
+        // best effort
+      }
       queryClient.invalidateQueries({ queryKey: ["entries"] });
       queryClient.invalidateQueries({ queryKey: ["public_readings"] });
       toast.success(t("Moved to Recently deleted."));
