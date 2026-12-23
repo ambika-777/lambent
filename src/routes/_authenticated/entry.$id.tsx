@@ -139,6 +139,11 @@ function EntryDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["public_readings"] });
       }
       await updateEntry(id, { is_deleted: true });
+      try {
+        window.localStorage.removeItem(`kavitara.draft.${id}`);
+      } catch {
+        // best effort
+      }
       queryClient.invalidateQueries({ queryKey: ["entries"] });
       toast.success(t("Moved to Recently deleted."));
       navigate({ to: "/", replace: true });

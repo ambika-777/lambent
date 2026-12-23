@@ -22,6 +22,7 @@ interface EntryEditorProps {
   initial: EntryDraft & {
     id?: string;
     created_at?: string;
+    updated_at?: string;
   };
   entryId?: string;
   prompt?: string;
@@ -207,7 +208,8 @@ export function EntryEditor({
         tags,
         is_favorite: isFavorite,
         is_draft: initial.is_draft,
-        updated_at: new Date().toISOString(),
+        savedAt: new Date().toISOString(),
+        updated_at: initial.updated_at,
       });
       window.localStorage.setItem(key, payload);
     } catch {
@@ -223,7 +225,7 @@ export function EntryEditor({
     }
   }
 
-  function restorePersistedDraft(): EntryDraft | null {
+  function restorePersistedDraft(): (EntryDraft & { savedAt?: string }) | null {
     try {
       const raw = window.localStorage.getItem(draftStorageKey());
       if (!raw) return null;
@@ -236,7 +238,8 @@ export function EntryEditor({
         tags: Array.isArray(parsed.tags) ? parsed.tags : [],
         is_favorite: !!parsed.is_favorite,
         is_draft: true,
-      } as EntryDraft;
+        savedAt: parsed.savedAt,
+      } as EntryDraft & { savedAt?: string };
     } catch {
       return null;
     }
@@ -246,6 +249,21 @@ export function EntryEditor({
     if (firstRender.current) {
       firstRender.current = false;
       const restored = restorePersistedDraft();
+      if (restored) {
+        const localNewer =
+          !!restored.savedAt &&
+          (!initial.updated_at || new Date(restored.savedAt) > new Date(initial.updated_at));
+        if (localNewer && (restored.title.trim() || restored.body.trim())) {
+          setType(restored.type);
+          setTitle(restored.title);
+          setBody(restored.body);
+          setMood(restored.mood);
+          setTags(restored.tags);
+          setIsFavorite(restored.is_favorite);
+          toast.info(t("Restored from this device."));
+          return;
+        }
+      }
       if (
         restored &&
         !title.trim() &&
@@ -276,9 +294,7 @@ export function EntryEditor({
           setSaveState("saved");
           persistDraft();
           if (saved && saved.id) entryIdRef.current = saved.id;
-          if (saved && entryIdRef.current) clearPersistedDraft();
-          // A new piece's draft lives under kavitara.draft.new; clear it once saved
-          // so the next new piece does not reopen pre-filled with this one.
+          // keep mirror; only remove the stale "new" key after first save
           try {
             window.localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}new`);
           } catch {
