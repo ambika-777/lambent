@@ -325,6 +325,10 @@ export async function publishEntry(entryId: string): Promise<void> {
     user?.user_metadata?.["full_name"] ??
     "Anonymous";
 
+  const penName = user?.user_metadata?.["pen_name"];
+  const poetName =
+    typeof penName === "string" && penName.trim() ? penName : authorName;
+
   const { error: insertError } = await publicReadingsClient
     .from("public_readings")
     .insert({
@@ -333,7 +337,7 @@ export async function publishEntry(entryId: string): Promise<void> {
       author_name: authorName,
       title: entry.title,
       body: entry.body,
-      poet: entry.poet,
+      poet: poetName,
       source: entry.source,
       language: entry.language as "en" | "ne" | "hi" | "sa",
     });

@@ -96,7 +96,7 @@ export function EntryEditor({
 
     const prev = body;
 
-    if (showRoman && shouldConvert(language)) {
+    if (shouldConvert(language)) {
       const result = transliterateOnChange(prev, next, wordStartRef);
       if (result) {
         setBody(result.value);
@@ -432,7 +432,7 @@ export function EntryEditor({
               </Button>
             )}
 
-            {hasSelection && (
+            <>
               <>
                 <button
                   type="button"

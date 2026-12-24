@@ -6,6 +6,7 @@ import { createNewEntrySaver, defaultNewEntrySaverOptions } from "@/lib/new-entr
 import { EntryEditor } from "@/components/EntryEditor";
 import { t } from "@/lib/i18n";
 import { toast } from "sonner";
+import { readLanguage } from "@/lib/preferences";
 
 export const Route = createFileRoute("/_authenticated/write/new")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -109,7 +110,7 @@ function NewEntrySession({
         tags: [],
         is_favorite: false,
         is_draft: true,
-        language: "en",
+        language: readLanguage(),
       }}
       onSave={saver.save}
       onDone={handleDone}

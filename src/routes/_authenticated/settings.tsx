@@ -60,7 +60,11 @@ function SettingsPage() {
   const [uiLang, setUiLangState] = useState<UiLang>(readUiLang());
   const [pageStyle, setPageStyleState] = useState<PageStyle>(DEFAULT_PAGE_STYLE);
   const [displayName, setDisplayName] = useState("");
+  const [penName, setPenName] = useState("");
   const [saveNameStatus, setSaveNameStatus] = useState<"idle" | "saving" | "saved" | "error">(
+    "idle",
+  );
+  const [savePenNameStatus, setSavePenNameStatus] = useState<"idle" | "saving" | "saved" | "error">(
     "idle",
   );
   const [exportStatus, setExportStatus] = useState<"idle" | "exporting">("idle");
@@ -85,7 +89,26 @@ function SettingsPage() {
     if (typeof metadataName === "string" && metadataName.trim()) {
       setDisplayName(metadataName.trim());
     }
+    const penNameValue = user.user_metadata["pen_name"];
+    if (typeof penNameValue === "string") {
+      setPenName(penNameValue);
+    }
   }, [user]);
+
+  const handleSavePenName = async () => {
+    setSavePenNameStatus("saving");
+    try {
+      const { error } = await supabase.auth.updateUser({
+        data: { pen_name: penName.trim() },
+      });
+      if (error) throw error;
+      setSavePenNameStatus("saved");
+      setTimeout(() => setSavePenNameStatus("idle"), 2000);
+    } catch {
+      setSavePenNameStatus("error");
+      setTimeout(() => setSavePenNameStatus("idle"), 2000);
+    }
+  };
 
   const savePageStyleMutation = useMutation({
     mutationFn: savePageStyle,
@@ -410,6 +433,43 @@ function SettingsPage() {
               {saveNameStatus === "saving"
                 ? t("Save")
                 : saveNameStatus === "saved"
+                  ? t("Done")
+                  : t("Save")}
+            </Button>
+          </div>
+        </section>
+
+        <Separator className="my-6" />
+
+        {/* Publish as section */}
+        <section className="mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-medium text-foreground">{t("Publish as")}</h2>
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-3">
+              <Label htmlFor="pen-name" className="text-sm font-medium text-foreground w-20">
+                {t("Publish as")}
+              </Label>
+              <Input
+                id="pen-name"
+                type="text"
+                value={penName}
+                onChange={(e) => setPenName(e.target.value)}
+                placeholder={t("Your name")}
+                className="flex-1"
+              />
+            </div>
+            <Button
+              size="sm"
+              variant={savePenNameStatus === "saved" ? "secondary" : "default"}
+              onClick={handleSavePenName}
+              disabled={savePenNameStatus === "saving"}
+              className="w-fit"
+            >
+              {savePenNameStatus === "saving"
+                ? t("Save")
+                : savePenNameStatus === "saved"
                   ? t("Done")
                   : t("Save")}
             </Button>
