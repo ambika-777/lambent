@@ -185,6 +185,15 @@ export async function fetchDevanagariWord(word: string): Promise<string | null> 
   }
 }
 
+export const WORD_CACHE = new Map<string, string>();
+
+export function prefetchDevanagari(word: string): void {
+  if (WORD_CACHE.has(word)) return;
+  fetchDevanagariWord(word).then((v) => {
+    if (v) WORD_CACHE.set(word, v);
+  });
+}
+
 // A "word" for transliteration: letters, vowel marks, digits and apostrophes.
 // Anything else (spaces, newlines, punctuation) ends the word.
 const WORD_CHAR_RE = /[\p{L}\p{M}\p{Nd}'’]/u;
@@ -250,11 +259,14 @@ export function transliterateOnChange(
 
   if (!word || (!wordIsNew && !belongsToTyping)) return null;
 
-  const converted = transliterateWord(word);
+  const converted = WORD_CACHE.get(word) ?? transliterateWord(word);
   if (converted === word) return null;
 
+  const terminator = next[insEnd - 1];
+  const tail = terminator === "." ? "।" + next.slice(insEnd) : next.slice(insEnd - 1);
+
   return {
-    value: next.slice(0, wordStart) + converted + next.slice(insEnd - 1),
+    value: next.slice(0, wordStart) + converted + tail,
     caret: wordStart + converted.length + 1,
     word,
     wordStart,
