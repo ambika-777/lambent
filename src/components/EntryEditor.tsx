@@ -77,7 +77,6 @@ export function EntryEditor({
   const [publishing, setPublishing] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const bodyRef = useRef(body);
   const wordStartRef = useRef<number | null>(null);
   const titleWordStartRef = useRef<number | null>(null);
 
@@ -96,8 +95,6 @@ export function EntryEditor({
       setPromptDismissed(true);
     }
 
-    bodyRef.current = body;
-
     const prev = body;
 
     if (shouldConvert(language)) {
@@ -109,18 +106,30 @@ export function EntryEditor({
           textareaRef.current!.selectionStart = textareaRef.current!.selectionEnd = result.caret;
         });
         fetchDevanagariWord(result.word).then((fetched) => {
-          if (
-            fetched &&
-            fetched !== result.converted &&
-            bodyRef.current
-              .slice(result.wordStart, result.wordStart + result.converted.length) === result.converted
-          ) {
+          setBody((current) => {
+            if (!fetched || fetched === result.converted) return current;
+            if (
+              current.slice(result.wordStart, result.wordStart + result.converted.length) !==
+              result.converted
+            )
+              return current;
             const updated =
-              bodyRef.current.slice(0, result.wordStart) +
+              current.slice(0, result.wordStart) +
               fetched +
-              bodyRef.current.slice(result.wordStart + result.converted.length);
-            setBody(updated);
-          }
+              current.slice(result.wordStart + result.converted.length);
+            const delta = fetched.length - result.converted.length;
+            requestAnimationFrame(() => {
+              const textarea = textareaRef.current;
+              if (!textarea) return;
+              const start = textarea.selectionStart;
+              const end = textarea.selectionEnd;
+              if (start >= result.wordStart + result.converted.length) {
+                textarea.selectionStart = start + delta;
+                textarea.selectionEnd = end + delta;
+              }
+            });
+            return updated;
+          });
         });
         return;
       }
