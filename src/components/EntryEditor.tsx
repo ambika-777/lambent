@@ -78,6 +78,7 @@ export function EntryEditor({
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const wordStartRef = useRef<number | null>(null);
+  const titleWordStartRef = useRef<number | null>(null);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -109,6 +110,26 @@ export function EntryEditor({
     }
 
     setBody(next);
+  }
+
+  function handleTitleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const next = event.target.value;
+    const prev = title;
+
+    if (shouldConvert(language)) {
+      const result = transliterateOnChange(prev, next, titleWordStartRef);
+      if (result) {
+        setTitle(result.value);
+        requestAnimationFrame(() => {
+          const input = event.target as HTMLInputElement;
+          input.focus();
+          input.selectionStart = input.selectionEnd = result.caret;
+        });
+        return;
+      }
+    }
+
+    setTitle(next);
   }
 
   function refreshSelection() {
@@ -605,7 +626,7 @@ export function EntryEditor({
             <input
               type="text"
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={handleTitleChange}
               placeholder={t("Add a title…")}
               aria-label={t("Title")}
               className="mb-1 w-full bg-transparent font-serif text-sm text-foreground/70 placeholder:font-serif placeholder:text-muted-foreground/40 focus:outline-none"
