@@ -329,12 +329,15 @@ export async function publishEntry(entryId: string): Promise<void> {
   const poetName =
     typeof penName === "string" && penName.trim() ? penName : authorName;
 
+  const author_name =
+    typeof penName === "string" && penName.trim() ? penName : authorName;
+
   const { error: insertError } = await publicReadingsClient
     .from("public_readings")
     .insert({
       entry_id: entry.id,
       author_id: user.id,
-      author_name: authorName,
+      author_name,
       title: entry.title,
       body: entry.body,
       poet: poetName,

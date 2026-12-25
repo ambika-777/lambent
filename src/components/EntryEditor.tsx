@@ -433,7 +433,6 @@ export function EntryEditor({
             )}
 
             <>
-              <>
                 <button
                   type="button"
                   onClick={() => setShowRhymePanel(true)}
@@ -557,7 +556,6 @@ export function EntryEditor({
                   </div>
                 )}
               </>
-            )}
 
             <Button type="button" size="sm" onClick={handleDone} disabled={doneSaving}>
               <Check className="h-4 w-4" />

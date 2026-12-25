@@ -89,7 +89,7 @@ function ReadingPage() {
 
         {(reading.poet || reading.source) && (
           <footer className="mt-16 border-t border-border/50 pt-8 text-sm text-muted-foreground">
-            {reading.poet && (
+            {reading.poet && reading.poet !== reading.author_name && (
               <p>
                 {t("Original poet")}: {reading.poet}
               </p>
