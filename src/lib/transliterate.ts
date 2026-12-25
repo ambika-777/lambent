@@ -203,8 +203,14 @@ export function transliterateOnChange(
     // Still inside a word: remember where this word started. If it began
     // before this insertion we are extending text that already existed, so
     // mark it as such and never convert it.
-    wordStartRef.current =
-      insStart > 0 && WORD_CHAR_RE.test(next.charAt(insStart - 1)) ? -1 : insStart;
+    const tracked = wordStartRef.current;
+    const appendingToTypedWord =
+      tracked !== null && tracked >= 0 && insStart === insEnd - 1 && insStart > tracked;
+    wordStartRef.current = appendingToTypedWord
+      ? tracked
+      : insStart > 0 && WORD_CHAR_RE.test(next.charAt(insStart - 1))
+        ? -1
+        : insStart;
     return null;
   }
 
