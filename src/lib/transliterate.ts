@@ -163,6 +163,28 @@ export function romanToDevanagari(input: string): string {
   return input.replace(/[a-zA-Z]+/g, (match) => transliterateWord(match));
 }
 
+export async function fetchDevanagariWord(word: string): Promise<string | null> {
+  if (!/[a-zA-Z]/.test(word)) return null;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
+  try {
+    const res = await fetch(
+      `https://inputtools.google.com/request?text=${encodeURIComponent(word)}&itc=ne-t-i0-und&num=5&cp=0&cs=1&ie=utf-8&oe=utf-8&app=test`,
+      { signal: controller.signal },
+    );
+    if (!res.ok) return null;
+    const body = await res.json();
+    if (!Array.isArray(body) || body[0] !== "SUCCESS") return null;
+    const candidates = body[1]?.[0]?.[1];
+    if (!Array.isArray(candidates) || candidates.length === 0) return null;
+    return (candidates[0] as string) ?? null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 // A "word" for transliteration: letters, vowel marks, digits and apostrophes.
 // Anything else (spaces, newlines, punctuation) ends the word.
 const WORD_CHAR_RE = /[\p{L}\p{M}\p{Nd}'’]/u;
@@ -181,7 +203,7 @@ export function transliterateOnChange(
   prev: string,
   next: string,
   wordStartRef: WordStartRef,
-): { value: string; caret: number } | null {
+): { value: string; caret: number; word: string; wordStart: number; converted: string } | null {
   // Locate the inserted segment between prev and next.
   let prefix = 0;
   while (prefix < prev.length && prefix < next.length && prev[prefix] === next[prefix]) {
@@ -234,5 +256,8 @@ export function transliterateOnChange(
   return {
     value: next.slice(0, wordStart) + converted + next.slice(insEnd - 1),
     caret: wordStart + converted.length + 1,
+    word,
+    wordStart,
+    converted,
   };
 }

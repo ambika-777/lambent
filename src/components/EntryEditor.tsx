@@ -16,7 +16,7 @@ import { readLanguage } from "@/lib/preferences";
 import { t } from "@/lib/i18n";
 import { RhymePanel } from "@/components/RhymePanel";
 import { DevanagariKeyboard } from "@/components/DevanagariKeyboard";
-import { shouldConvert, transliterateOnChange } from "@/lib/transliterate";
+import { shouldConvert, transliterateOnChange, fetchDevanagariWord } from "@/lib/transliterate";
 
 interface EntryEditorProps {
   initial: EntryDraft & {
@@ -77,6 +77,7 @@ export function EntryEditor({
   const [publishing, setPublishing] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const bodyRef = useRef(body);
   const wordStartRef = useRef<number | null>(null);
   const titleWordStartRef = useRef<number | null>(null);
 
@@ -95,6 +96,8 @@ export function EntryEditor({
       setPromptDismissed(true);
     }
 
+    bodyRef.current = body;
+
     const prev = body;
 
     if (shouldConvert(language)) {
@@ -104,6 +107,20 @@ export function EntryEditor({
         requestAnimationFrame(() => {
           textareaRef.current?.focus();
           textareaRef.current!.selectionStart = textareaRef.current!.selectionEnd = result.caret;
+        });
+        fetchDevanagariWord(result.word).then((fetched) => {
+          if (
+            fetched &&
+            fetched !== result.converted &&
+            bodyRef.current
+              .slice(result.wordStart, result.wordStart + result.converted.length) === result.converted
+          ) {
+            const updated =
+              bodyRef.current.slice(0, result.wordStart) +
+              fetched +
+              bodyRef.current.slice(result.wordStart + result.converted.length);
+            setBody(updated);
+          }
         });
         return;
       }
