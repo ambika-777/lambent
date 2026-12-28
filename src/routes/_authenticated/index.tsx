@@ -20,8 +20,10 @@ import {
   formatEntryDate,
   formatMonthGroup,
   getDailyPrompt,
+  LANGUAGES,
   type Entry,
 } from "@/lib/entries";
+import { romanToDevanagari } from "@/lib/transliterate";
 import { getDailyQuietLine, getWeeklyRememberedPoem } from "@/lib/home";
 import { EntryCard } from "@/components/EntryCard";
 import { PageStylePicker } from "@/components/PageStylePicker";
@@ -82,6 +84,7 @@ function LibraryPage() {
   const [tab, setTab] = useState<FilterTab>("all");
   const [search, setSearch] = useState("");
   const [moodFilter, setMoodFilter] = useState<string | null>(null);
+  const [langFilter, setLangFilter] = useState<string | null>(null);
   const [showMoreMoods, setShowMoreMoods] = useState(false);
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [promptOffset, setPromptOffset] = useState(0);
@@ -111,11 +114,8 @@ function LibraryPage() {
   }, [allEntries]);
 
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const queryWords = query
-      .replace(/[^\w\s]/g, "")
-      .split(/\s+/)
-      .filter(Boolean);
+    const query = search.toLowerCase().trim();
+    const queryWords = query.split(/\s+/).filter(Boolean);
 
     const scoredEntries = allEntries
       .map((entry) => {
@@ -125,18 +125,29 @@ function LibraryPage() {
         if (tab === "drafts" && !entry.is_draft) return { entry, score: -1 };
         if (moodFilter && entry.mood !== moodFilter) return { entry, score: -1 };
         if (activeTag && !entry.tags.includes(activeTag)) return { entry, score: -1 };
+        if (langFilter && entry.language !== langFilter) return { entry, score: -1 };
 
         if (queryWords.length === 0) return { entry, score: 0 };
 
-        const title = entry.title.toLowerCase().replace(/[^\w\s]/g, "");
-        const body = entry.body.toLowerCase().replace(/[^\w\s]/g, "");
+        const title = entry.title.toLowerCase();
+        const body = entry.body.toLowerCase();
         const content = `${title} ${body}`;
+
+        // Compute Devanagari forms of each query word for cross-language matching
+        const devanagariWords = queryWords.map((w) => romanToDevanagari(w));
 
         let score = 0;
         let allMatched = true;
 
-        for (const word of queryWords) {
-          if (content.includes(word)) {
+        for (let i = 0; i < queryWords.length; i++) {
+          const word = queryWords[i];
+          const devWord = devanagariWords[i];
+
+          // Match when title/body contains the word as typed or its Devanagari form
+          const matchesTitle = title.includes(word) || title.includes(devWord);
+          const matchesBody = body.includes(word) || body.includes(devWord);
+
+          if (matchesTitle || matchesBody) {
             score += 1;
             if (title.includes(word)) score += 1;
           } else {
@@ -150,7 +161,7 @@ function LibraryPage() {
       .filter((item) => item.score >= 0);
 
     return scoredEntries.sort((a, b) => b.score - a.score).map((item) => item.entry);
-  }, [allEntries, tab, search, activeTag, moodFilter]);
+  }, [allEntries, tab, search, activeTag, moodFilter, langFilter]);
 
   const journalGroups = useMemo(() => {
     const groups = new Map<string, Entry[]>();
@@ -354,7 +365,7 @@ function LibraryPage() {
                 <SheetTrigger asChild>
                   <Button type="button" variant="outline" size="sm" aria-label={t("Filter")}>
                     {t("Filter")}
-                    {(tab !== "all" || moodFilter !== null || activeTag !== null) && (
+                    {(tab !== "all" || moodFilter !== null || activeTag !== null || langFilter !== null) && (
                       <span className="absolute -top-1 -right-1 h-1.5 w-1.5 rounded-full bg-primary" />
                     )}
                   </Button>
@@ -473,6 +484,33 @@ function LibraryPage() {
                         </div>
                       </div>
                     )}
+                    <div>
+                      <p className="mb-2 text-xs uppercase text-muted-foreground">{t("Language")}</p>
+                      <div className="flex items-start gap-1.5 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => setLangFilter(null)}
+                          className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary-foreground"
+                          aria-pressed={langFilter === null}
+                        >
+                          Any
+                        </button>
+                        {LANGUAGES.map((lang) => (
+                          <button
+                            key={lang.value}
+                            type="button"
+                            onClick={() => setLangFilter(lang.value)}
+                            className={
+                              langFilter === lang.value
+                                ? "rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary-foreground"
+                                : "rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+                            }
+                          >
+                            {lang.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                   <SheetFooter>
                     <SheetClose asChild>

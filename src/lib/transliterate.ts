@@ -185,12 +185,36 @@ export async function fetchDevanagariWord(word: string): Promise<string | null> 
   }
 }
 
-export const WORD_CACHE = new Map<string, string>();
+export const WORD_CACHE: Map<string, string> = (() => {
+  try {
+    const raw = localStorage.getItem("kavitara-translit-cache");
+    if (!raw) return new Map<string, string>();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Map<string, string>();
+    return new Map<string, string>(parsed);
+  } catch {
+    return new Map<string, string>();
+  }
+})();
+
+function cacheSet(word: string, value: string): void {
+  WORD_CACHE.set(word, value);
+  try {
+    while (WORD_CACHE.size > 2000) {
+      const firstKey = WORD_CACHE.keys().next().value;
+      if (firstKey === undefined) break;
+      WORD_CACHE.delete(firstKey);
+    }
+    localStorage.setItem("kavitara-translit-cache", JSON.stringify([...WORD_CACHE.entries()]));
+  } catch {
+    // ignore localStorage errors
+  }
+}
 
 export function prefetchDevanagari(word: string): void {
   if (WORD_CACHE.has(word)) return;
   fetchDevanagariWord(word).then((v) => {
-    if (v) WORD_CACHE.set(word, v);
+    if (v) cacheSet(word, v);
   });
 }
 

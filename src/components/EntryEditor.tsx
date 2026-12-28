@@ -16,7 +16,7 @@ import { readLanguage } from "@/lib/preferences";
 import { t } from "@/lib/i18n";
 import { RhymePanel } from "@/components/RhymePanel";
 import { DevanagariKeyboard } from "@/components/DevanagariKeyboard";
-import { shouldConvert, transliterateOnChange, prefetchDevanagari } from "@/lib/transliterate";
+import { shouldConvert, transliterateOnChange, fetchDevanagariWord, prefetchDevanagari } from "@/lib/transliterate";
 
 interface EntryEditorProps {
   initial: EntryDraft & {
@@ -104,6 +104,28 @@ export function EntryEditor({
         requestAnimationFrame(() => {
           textareaRef.current?.focus();
           textareaRef.current!.selectionStart = textareaRef.current!.selectionEnd = result.caret;
+        });
+        fetchDevanagariWord(result.word).then((fetched) => {
+          setBody((current) => {
+            if (!fetched || fetched === result.converted) return current;
+            if (current !== result.value) return current;
+            const updated =
+              result.value.slice(0, result.wordStart) +
+              fetched +
+              result.value.slice(result.wordStart + result.converted.length);
+            const delta = fetched.length - result.converted.length;
+            requestAnimationFrame(() => {
+              const textarea = textareaRef.current;
+              if (!textarea) return;
+              const start = textarea.selectionStart;
+              const end = textarea.selectionEnd;
+              if (start >= result.wordStart + result.converted.length) {
+                textarea.selectionStart = start + delta;
+                textarea.selectionEnd = end + delta;
+              }
+            });
+            return updated;
+          });
         });
       } else {
         setBody(next);
