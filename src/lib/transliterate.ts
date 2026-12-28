@@ -144,11 +144,6 @@ function transliterateWord(word: string): string {
     afterConsonant = false;
   }
 
-  // If word ends right after a consonant with no vowel, append halant
-  if (afterConsonant) {
-    result += "्";
-  }
-
   return result;
 }
 
@@ -255,17 +250,11 @@ export function transliterateOnChange(
   if (insEnd === insStart) return null;
 
   if (insEnd > 0 && WORD_CHAR_RE.test(next.charAt(insEnd - 1))) {
-    // Still inside a word: remember where this word started. If it began
-    // before this insertion we are extending text that already existed, so
-    // mark it as such and never convert it.
+    // Still inside a word: remember where this word started.
     const tracked = wordStartRef.current;
     const appendingToTypedWord =
       tracked !== null && tracked >= 0 && insStart === insEnd - 1 && insStart > tracked;
-    wordStartRef.current = appendingToTypedWord
-      ? tracked
-      : insStart > 0 && WORD_CHAR_RE.test(next.charAt(insStart - 1))
-        ? -1
-        : insStart;
+    wordStartRef.current = appendingToTypedWord ? tracked : insStart;
     return null;
   }
 
@@ -282,6 +271,9 @@ export function transliterateOnChange(
   wordStartRef.current = null;
 
   if (!word || (!wordIsNew && !belongsToTyping)) return null;
+
+  // Only convert words that are entirely Latin letters (and optional apostrophes)
+  if (!/^[a-zA-Z']+$/.test(word)) return null;
 
   const converted = WORD_CACHE.get(word) ?? transliterateWord(word);
   if (converted === word) return null;

@@ -154,11 +154,17 @@ export function EntryEditor({
           input.focus();
           input.selectionStart = input.selectionEnd = result.caret;
         });
+        const typed = event.target.value.slice(0, event.target.selectionStart);
+        const match = /([a-zA-Z]+)$/.exec(typed);
+        if (match) prefetchDevanagari(match[1]);
         return;
       }
     }
 
     setTitle(next);
+    const typed = event.target.value.slice(0, event.target.selectionStart);
+    const match = /([a-zA-Z]+)$/.exec(typed);
+    if (match) prefetchDevanagari(match[1]);
   }
 
   function refreshSelection() {
