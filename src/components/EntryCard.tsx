@@ -15,7 +15,7 @@ import {
 import { t, useUiLang } from "@/lib/i18n";
 
 export function EntryCard({ entry, isPublished }: { entry: Entry; isPublished?: boolean }) {
-  useUiLang();
+  const lang = useUiLang();
   const queryClient = useQueryClient();
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const lines = entry.body.split("\n");
@@ -130,9 +130,9 @@ export function EntryCard({ entry, isPublished }: { entry: Entry; isPublished?: 
             </span>
           )}
           <p className="font-serif uppercase tracking-wide text-[11px] text-muted-foreground">
-            {formatEntryDate(entry.created_at)}
+            {formatEntryDate(entry.created_at, lang)}
             {entry.updated_at !== entry.created_at &&
-              ` · edited ${formatEntryDate(entry.updated_at)}`}
+              ` · ${lang === "ne" ? "सम्पादित" : "edited"} ${formatEntryDate(entry.updated_at, lang)}`}
           </p>
           {entry.tags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-2">

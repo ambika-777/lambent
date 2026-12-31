@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { publicReadingQueryOptions, formatEntryDate } from "@/lib/entries";
-import { t } from "@/lib/i18n";
+import { t, useUiLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/reading/$id")({
@@ -48,6 +48,7 @@ export const Route = createFileRoute("/reading/$id")({
 });
 
 function ReadingPage() {
+  const lang = useUiLang();
   const { id } = Route.useParams();
   const { data: reading } = useSuspenseQuery(publicReadingQueryOptions(id));
 
@@ -76,7 +77,7 @@ function ReadingPage() {
           <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
             <span>{reading.author_name}</span>
             <span>•</span>
-            <time dateTime={reading.published_at}>{formatEntryDate(reading.published_at)}</time>
+            <time dateTime={reading.published_at}>{formatEntryDate(reading.published_at, lang)}</time>
           </div>
         </header>
 

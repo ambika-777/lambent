@@ -72,7 +72,7 @@ export const Route = createFileRoute("/_authenticated/entry/$id")({
 });
 
 function EntryDetailPage() {
-  useUiLang();
+  const lang = useUiLang();
   const { id } = Route.useParams();
   const { data: entry } = useSuspenseQuery(entryQueryOptions(id));
   const queryClient = useQueryClient();
@@ -356,7 +356,7 @@ function EntryDetailPage() {
                     className="w-full flex flex-col gap-2 rounded bg-background p-3 text-left text-sm text-foreground transition-colors hover:bg-accent disabled:opacity-50 disabled:pointer-events-none"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">{formatEntryDate(version.created_at)}</span>
+                      <span className="font-medium">{formatEntryDate(version.created_at, lang)}</span>
                       {restoring === version.id && (
                         <span className="text-[10px] text-muted-foreground">{t("Restoring…")}</span>
                       )}
@@ -382,9 +382,9 @@ function EntryDetailPage() {
             : entry.type === "poem"
               ? t("Poem")
               : t("Journal")}{" "}
-          ·{formatEntryDate(entry.created_at)}
+          ·{formatEntryDate(entry.created_at, lang)}
           {entry.updated_at !== entry.created_at &&
-            ` · edited ${formatEntryDate(entry.updated_at)}`}
+            ` · ${lang === "ne" ? "सम्पादित" : "edited"} ${formatEntryDate(entry.updated_at, lang)}`}
           {entry.mood ? ` · ${t(entry.mood)}` : ""}
         </p>
 

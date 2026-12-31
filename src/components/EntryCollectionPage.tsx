@@ -53,9 +53,9 @@ export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
 
         {matching.length === 0 ? (
           <div className="mt-10 rounded-lg py-16 text-center">
-            <p className="font-serif text-2xl text-foreground">A fresh page is waiting.</p>
+            <p className="font-serif text-2xl text-foreground">{t("A fresh page is waiting.")}</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Finished {isPoem ? "poems" : "journal entries"} will live here.
+              {isPoem ? t("Finished poems will live here.") : t("Finished journal entries will live here.")}
             </p>
           </div>
         ) : isPoem ? (

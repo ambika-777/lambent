@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { formatEntryDate } from "@/lib/entries";
-import { t } from "@/lib/i18n";
+import { t, useUiLang } from "@/lib/i18n";
 import type { PublicReading } from "@/lib/entries";
 
 export function PublicReadingCard({ reading }: { reading: PublicReading }) {
+  const lang = useUiLang();
   const displayTitle =
     (reading.title && reading.title.trim()) ||
     (reading.author_name && reading.author_name.trim()) ||
@@ -29,7 +30,7 @@ export function PublicReadingCard({ reading }: { reading: PublicReading }) {
           {reading.poet && <p className="mt-1.5 text-sm text-muted-foreground">— {reading.poet}</p>}
         </Link>
         <p className="mt-3 text-[11px] uppercase text-muted-foreground">
-          {formatEntryDate(reading.published_at)}
+          {formatEntryDate(reading.published_at, lang)}
         </p>
       </div>
     </article>

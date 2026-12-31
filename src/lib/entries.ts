@@ -1,3 +1,4 @@
+import NepaliDate from "nepali-date-converter";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -255,12 +256,15 @@ export async function restoreEntryVersionFromFields(
   return data as Entry;
 }
 
-export function formatEntryDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", {
+export function formatEntryDate(iso: string, lang?: string): string {
+  const english = new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   }).format(new Date(iso));
+  if (lang !== "ne") return english;
+  const bs = NepaliDate.fromAD(new Date(iso)).format("D MMMM YYYY", "np");
+  return `${bs} · ${english}`;
 }
 
 export function formatMonthGroup(iso: string): string {

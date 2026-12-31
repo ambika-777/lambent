@@ -50,7 +50,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 });
 
 function SettingsPage() {
-  useUiLang();
+  const lang = useUiLang();
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -365,7 +365,7 @@ function SettingsPage() {
                     : "rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/50 flex items-center gap-1.5"
                 }
               >
-                {t(lang === "en" ? "English" : lang === "ne" ? "Nepali" : "Coming soon")}
+                {t(lang === "en" ? "English" : lang === "ne" ? "Nepali" : lang === "hi" ? "Hindi" : "Sanskrit")}
               </button>
             ))}
           </div>
@@ -396,7 +396,7 @@ function SettingsPage() {
                     : "rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/50 flex items-center gap-1.5"
                 }
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -448,9 +448,6 @@ function SettingsPage() {
           </div>
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-3">
-              <Label htmlFor="pen-name" className="text-sm font-medium text-foreground w-20">
-                {t("Publish as")}
-              </Label>
               <Input
                 id="pen-name"
                 type="text"
@@ -646,7 +643,7 @@ function RecentlyDeletedSection({
             <p className="font-medium text-foreground truncate">{entryTitle(entry) || t("Untitled")}</p>
             <p className="text-sm text-muted-foreground">
               {t(entry.type === "poem" ? "Poem" : entry.type === "journal" ? "Journal" : "Reading")}{" "}
-              • {formatEntryDate(entry.updated_at)}
+              • {formatEntryDate(entry.updated_at, lang)}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
