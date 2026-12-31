@@ -10,9 +10,20 @@ export const DAILY_QUIET_LINES = [
   "The quiet has a way of telling you what matters.",
 ] as const;
 
-export function getDailyQuietLine(now = new Date()): string {
+export const DAILY_QUIET_LINES_NE = [
+  "यहाँ कुनै जल्दी हुँदैन; पाना तपाईंको लागि पर्खिरहेको छ।",
+  "आजका लागि एउटा सानो ईमानदार लेखले पर्याप्त हुन्छ।",
+  "आपको भनाइ कसैले लिने भए पनि त्यसैले नै आफ्नै आकार लिने चल्छ।",
+  "कतिपय विचार लेखेपछि नै हल्का हुन्छन्।",
+  "अपेक्षित नभएका शब्दका लागि थोरै ठाउँ राख्नुहोस्।",
+  "आजले एउटा सच्चा वाक्य मात्र सोध्छ।",
+  "नीरवताले आफैंले के महत्त्वपूर्ण छ भन्न सक्छ।",
+] as const;
+
+export function getDailyQuietLine(now = new Date(), lang: string = "en"): string {
   const daySeed = now.getFullYear() * 366 + now.getMonth() * 31 + now.getDate();
-  return DAILY_QUIET_LINES[daySeed % DAILY_QUIET_LINES.length] ?? DAILY_QUIET_LINES[0];
+  const lines = lang === "ne" ? DAILY_QUIET_LINES_NE : DAILY_QUIET_LINES;
+  return lines[daySeed % lines.length] ?? lines[0];
 }
 
 export function getWeeklyRememberedPoem(entries: Entry[], now = new Date()): Entry | null {

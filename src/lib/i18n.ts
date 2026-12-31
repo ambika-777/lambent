@@ -333,10 +333,10 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     "Deleting…": "मेटाउँदै…",
     "Delete this piece?": "यस टुक्रालाई मेटाउने?",
     "It will move to Recently deleted in Settings. You can restore it from there, or delete it forever.":
-      "यो Settings मा रहेको Recently deleted मा जानेछ। तपाईंले त्यहाँबाट पुनर्स्थापना गर्न, वा सदाका लागि मेटाउन सक्नुहुन्छ।",
+      "यो 'सेटिंग' को 'हालै मेटाइएका' मा सर्नेछ। तपाईं यसलाई त्यहाँबाट पुन: भण्डारण गर्न सक्नुहुन्छ, वा सधैंको लागि मेटाउन सक्नुहुन्छ।",
     "Delete this entry forever?": "यस लेखलाई सदाका लागि मेटाउने?",
     "This permanently removes it from Recently deleted. This cannot be undone.":
-      "यो Recently deleted बाट सदाका लागि हटिनेछ। यो फिर्ता ल्याउन सकिँदैन।",
+      "यसले यसलाई 'हालै मेटाइएका' बाट सदाका लागि हटाउनेछ। यो फिर्ता ल्याउन सकिँदैन।",
     Language: "भाषा",
     "Interface language": "एपको भाषा",
     Mood: "मनोभाव",
@@ -469,8 +469,10 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     "Private by default. Share only if you choose.":
       "गोप्य रूपमा सुरक्षित। तपाईंले चाहेमा मात्र साझा गर्नुहोस्।",
     "Check your email": "आफ्नो इमेल जाँच गर्नुहोस्",
-    "We sent a confirmation link to": "हामीले पुष्टि लिङ्क पठाएका छौँ",
-    "Open it to unlock your notebook.": "आफ्नो नोटबुक खोल्न यसलाई खोल्नुहोस्।",
+    "We sent a confirmation link to {email}. Open it to unlock your notebook.":
+      "हामीले {email} मा पुष्टि लिङ्क पठाएका छौँ। आफ्नो नोटबुक खोल्न यसलाई खोल्नुहोस्।",
+    "Check {email} for a link to choose a new password.":
+      "नयाँ पासवर्ड छान्नको लागि आफ्नो इमेल {email} जाँच गर्नुहोस्।",
     "Back to sign in": "साइन इनमा फर्कनुहोस्",
     "Reset link sent": "रिसेट लिङ्क पठाइयो",
     "Continue with Google": "Google मार्फत अगाडि बढ्नुहोस्",
@@ -556,6 +558,17 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     "Published as:": "प्रकाशित रूपमा:",
     By: "द्वारा",
     Anonymous: "गुप्त",
+    Space: "स्पेस",
+    Backspace: "बैकस्पेस",
+    "Add a title…": "शीर्षक थप्नुहोस्…",
+    "More moods": "थप मनोभावहरू",
+    "Fewer moods": "कम मनोभावहरू",
+    "Delete entry": "लेख मेटाउनुहोस्",
+    "Poem body": "कविताको लेख",
+    "Journal body": "डायरीको लेख",
+    Settings: "सेटिंग",
+    "Recently deleted": "हालै मेटाइएका",
+    "No deleted entries": "कुनै मेटाइएको लेख छैन",
   },
   hi: {},
   sa: {},

@@ -113,13 +113,26 @@ export const WRITING_PROMPTS = [
   "What has been sitting unspoken at the back of your mind?",
 ] as const;
 
-export function getDailyPrompt(offset = 0): string {
+export const WRITING_PROMPTS_NE = [
+  "राती ढिलोमा सुन्ने आवाजको बारेमा लेख्नुहोस्।",
+  "पहिलो पटक जस्तै फेरि पढ्न चाहनुहुन्छ भन्ने पुस्तकको विवरण दिनुहोस्।",
+  "आजलाई अलि नरम बनाउने कुनै सानो कुराको बारेमा लेख्नुहोस्।",
+  "तपाईंको झ्यालबाहिरको उज्यालो प्रयोग गरी एउटा सानो कविता लेख्नुहोस्।",
+  "पाँच वर्षपछिको आफैंलाई एउटा पत्र लेख्नुहोस्।",
+  "यो हप्ताले कुन रङ महसुस गराउँछ, र किन?",
+  "एक कथा मात्रमा भ्रमण गरौं भन्ने ठाउँको बारेमा लेख्नुहोस्।",
+  "अठार वर्षको सम्झनाहरूको बारेमा तीन कुरा तपाईं सम्झिन चाहनुहुन्छ।",
+  "एक कवितालाई 'I kept the quiet in my pocket…' लाइनबाट सुरु गर्नुहोस्।",
+  "तपाईंको मनको पछाडि बिनाकुरा बसेको कुरा के हो?",
+] as const;
+
+export function getDailyPrompt(offset = 0, lang: string = "en"): string {
+  const prompts = lang === "ne" ? WRITING_PROMPTS_NE : WRITING_PROMPTS;
   const now = new Date();
   const daySeed = now.getFullYear() * 366 + now.getMonth() * 31 + now.getDate();
   const idx =
-    (((daySeed + offset) % WRITING_PROMPTS.length) + WRITING_PROMPTS.length) %
-    WRITING_PROMPTS.length;
-  return WRITING_PROMPTS[idx] ?? WRITING_PROMPTS[0];
+    (((daySeed + offset) % prompts.length) + prompts.length) % prompts.length;
+  return prompts[idx] ?? prompts[0];
 }
 
 export const entriesQueryOptions = queryOptions({

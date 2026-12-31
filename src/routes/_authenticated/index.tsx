@@ -28,7 +28,7 @@ import { getDailyQuietLine, getWeeklyRememberedPoem } from "@/lib/home";
 import { EntryCard } from "@/components/EntryCard";
 import { PageStylePicker } from "@/components/PageStylePicker";
 import { MobileNav } from "@/components/MobileNav";
-import { t } from "@/lib/i18n";
+import { t, useUiLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -76,6 +76,7 @@ export const Route = createFileRoute("/_authenticated/")({
 });
 
 function LibraryPage() {
+  const lang = useUiLang();
   const { user } = Route.useRouteContext();
   const { data: entries } = useSuspenseQuery(entriesQueryOptions);
   const queryClient = useQueryClient();
@@ -89,8 +90,8 @@ function LibraryPage() {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [promptOffset, setPromptOffset] = useState(0);
 
-  const dailyPrompt = getDailyPrompt(promptOffset);
-  const quietLine = getDailyQuietLine();
+  const dailyPrompt = getDailyPrompt(promptOffset, lang);
+  const quietLine = getDailyQuietLine(undefined, lang);
   const rememberedPoem = useMemo(() => getWeeklyRememberedPoem(entries), [entries]);
   const drafts = useMemo(() => entries.filter((entry) => entry.is_draft), [entries]);
   const allEntries = useMemo(() => entries, [entries]);
@@ -419,7 +420,7 @@ function LibraryPage() {
                           className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary-foreground"
                           aria-pressed={moodFilter === null}
                         >
-                          Any
+                          {t("Any")}
                         </button>
                         {PRIMARY_MOODS.map((mood) => (
                           <MoodFilterButton
@@ -493,7 +494,7 @@ function LibraryPage() {
                           className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary-foreground"
                           aria-pressed={langFilter === null}
                         >
-                          Any
+                          {t("Any")}
                         </button>
                         {LANGUAGES.map((lang) => (
                           <button

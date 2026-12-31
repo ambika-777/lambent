@@ -150,10 +150,12 @@ function AuthPage() {
 
         {confirmSent ? (
           <div className="rounded-lg bg-card p-6 text-center">
-            <h2 className="text-xl font-medium text-foreground">Check your email</h2>
+            <h2 className="text-xl font-medium text-foreground">{t("Check your email")}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              We sent a confirmation link to <span className="text-foreground">{email}</span>. Open
-              it to unlock your notebook.
+              {t("We sent a confirmation link to")}{" "}
+              <span className="text-foreground">{email}</span>. {t(
+                "Open it to unlock your notebook."
+              )}
             </p>
             <Button
               type="button"
@@ -164,15 +166,14 @@ function AuthPage() {
                 setMode("signin");
               }}
             >
-              Back to sign in
+{t("Back to sign in")}
             </Button>
           </div>
         ) : resetSent ? (
           <div className="rounded-lg bg-card p-6 text-center">
-            <h2 className="text-xl font-medium text-foreground">Reset link sent</h2>
+            <h2 className="text-xl font-medium text-foreground">{t("Reset link sent")}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Check <span className="text-foreground">{email}</span> for a link to choose a new
-              password.
+              {t("Check <span className=\"text-foreground\">{email}</span> for a link to choose a new password.")}
             </p>
             <Button
               type="button"
@@ -183,7 +184,7 @@ function AuthPage() {
                 setMode("signin");
               }}
             >
-              Back to sign in
+{t("Back to sign in")}
             </Button>
           </div>
         ) : (
@@ -212,22 +213,22 @@ function AuthPage() {
                       d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
                     />
                   </svg>
-                  Continue with Google
+                  {t("Continue with Google")}
                 </Button>
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span className="h-px flex-1 bg-border" />
-                  or
+                  {t("or")}
                   <span className="h-px flex-1 bg-border" />
                 </div>
               </>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder={t("you@example.com")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -236,13 +237,13 @@ function AuthPage() {
 
             {mode !== "forgot" && (
               <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("Password")}</Label>
                 <div className="relative">
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                    placeholder="At least 6 characters"
+                    placeholder={t("At least 6 characters")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -252,7 +253,7 @@ function AuthPage() {
                     type="button"
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? t("Hide password") : t("Show password")}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -262,12 +263,12 @@ function AuthPage() {
 
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting
-                ? "Please wait…"
+                ? t("Please wait…")
                 : mode === "signin"
-                  ? "Open notebook"
+                  ? t("Open notebook")
                   : mode === "signup"
-                    ? "Create private notebook"
-                    : "Send reset link"}
+                    ? t("Create private notebook")
+                    : t("Send reset link")}
             </Button>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">
@@ -278,14 +279,14 @@ function AuthPage() {
                     className="underline-offset-4 hover:text-foreground hover:underline"
                     onClick={() => setMode("signup")}
                   >
-                    New here? Create account
+                    {t("New here? Create account")}
                   </button>
                   <button
                     type="button"
                     className="underline-offset-4 hover:text-foreground hover:underline"
                     onClick={() => setMode("forgot")}
                   >
-                    Forgot password?
+                    {t("Forgot password?")}
                   </button>
                 </>
               ) : (
@@ -294,7 +295,7 @@ function AuthPage() {
                   className="underline-offset-4 hover:text-foreground hover:underline"
                   onClick={() => setMode("signin")}
                 >
-                  Already have a notebook? Sign in
+                  {t("Already have a notebook? Sign in")}
                 </button>
               )}
             </div>

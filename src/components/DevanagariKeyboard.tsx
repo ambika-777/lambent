@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { forwardRef, useEffect, useRef } from "react";
+import { t, useUiLang } from "@/lib/i18n";
 
 const VOWELS = "अ आ इ ई उ ऊ ए ऐ ओ औ".split(" ");
 const CONSONANTS_ONE = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण".split(" ");
@@ -29,6 +30,7 @@ export const DevanagariKeyboard = forwardRef<HTMLDivElement, DevanagariKeyboardP
 ) {
   const panelRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const lang = useUiLang();
 
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
@@ -103,21 +105,21 @@ export const DevanagariKeyboard = forwardRef<HTMLDivElement, DevanagariKeyboardP
               onClick={onSpace}
               className="flex-1 rounded bg-secondary px-4 py-2 hover:bg-secondary/80 text-sm"
             >
-              Space
+              {t("Space")}
             </button>
             <button
               type="button"
               onClick={onBackspace}
               className="flex-1 rounded bg-secondary px-4 py-2 hover:bg-secondary/80 text-sm"
             >
-              Backspace
+              {t("Backspace")}
             </button>
             <button
               type="button"
               onClick={onClose}
               className="flex-1 rounded bg-secondary px-4 py-2 hover:bg-secondary/80 text-sm"
             >
-              Close
+              {t("Close")}
             </button>
           </div>
         </div>

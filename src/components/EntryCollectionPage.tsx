@@ -36,7 +36,7 @@ export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
           <Button asChild size="sm">
             <Link to="/write/new" search={{ type, prompt: undefined, mood: undefined }}>
               <PenLine className="h-4 w-4" />
-              {isPoem ? "New poem" : "New journal entry"}
+              {isPoem ? t("New poem") : t("New journal entry")}
             </Link>
           </Button>
         </div>
