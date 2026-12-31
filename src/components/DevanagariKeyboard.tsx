@@ -124,3 +124,4 @@ export const DevanagariKeyboard = forwardRef<HTMLDivElement, DevanagariKeyboardP
       </div>
     </div>
   );
+});
