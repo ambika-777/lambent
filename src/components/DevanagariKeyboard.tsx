@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 
 const VOWELS = "अ आ इ ई उ ऊ ए ऐ ओ औ".split(" ");
 const CONSONANTS_ONE = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण".split(" ");
@@ -12,20 +12,31 @@ interface DevanagariKeyboardProps {
   onInsert: (char: string) => void;
   onBackspace: () => void;
   onSpace: () => void;
+  maxHeight?: number;
 }
 
-export function DevanagariKeyboard({
+export const DevanagariKeyboard = forwardRef<HTMLDivElement, DevanagariKeyboardProps>(
+  function DevanagariKeyboard(
+  {
   isOpen,
   onClose,
   onInsert,
   onBackspace,
   onSpace,
-}: DevanagariKeyboardProps) {
+  maxHeight,
+}: DevanagariKeyboardProps,
+  ref,
+) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+      if (
+        panelRef.current &&
+        !panelRef.current.contains(e.target as Node) &&
+        (!innerRef.current || !innerRef.current.contains(e.target as Node))
+      ) {
         onClose();
       }
     }
@@ -50,8 +61,16 @@ export function DevanagariKeyboard({
   );
 
   return (
-    <div ref={panelRef} className="bg-background" style={{ animation: "slideDown 150ms ease-out" }}>
-      <div className="mx-auto max-w-3xl px-5 py-3">
+    <div
+      ref={(node) => {
+        panelRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
+      className="bg-background"
+      style={{ animation: "slideDown 150ms ease-out", maxHeight: maxHeight ?? undefined }}
+    >
+      <div ref={innerRef} className="mx-auto max-w-3xl px-5 py-3 overflow-y-auto">
         <div className="flex flex-col gap-2">
           {/* Vowels */}
           <div className="flex flex-wrap gap-1">
@@ -104,5 +123,4 @@ export function DevanagariKeyboard({
         </div>
       </div>
     </div>
-  );
-}
+  });

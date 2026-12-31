@@ -12,9 +12,10 @@ import {
   type Entry,
   LANGUAGES,
 } from "@/lib/entries";
-import { t } from "@/lib/i18n";
+import { t, useUiLang } from "@/lib/i18n";
 
 export function EntryCard({ entry, isPublished }: { entry: Entry; isPublished?: boolean }) {
+  useUiLang();
   const queryClient = useQueryClient();
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const lines = entry.body.split("\n");

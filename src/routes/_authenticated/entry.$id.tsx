@@ -19,7 +19,7 @@ import {
 } from "@/lib/entries";
 import { EntryEditor } from "@/components/EntryEditor";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
+import { t, useUiLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/entry/$id")({
   loader: async ({ context, params }) => {
@@ -72,6 +72,7 @@ export const Route = createFileRoute("/_authenticated/entry/$id")({
 });
 
 function EntryDetailPage() {
+  useUiLang();
   const { id } = Route.useParams();
   const { data: entry } = useSuspenseQuery(entryQueryOptions(id));
   const queryClient = useQueryClient();
@@ -240,16 +241,16 @@ function EntryDetailPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="bg-background">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-5 py-3">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="min-w-0 shrink-0 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
             {t("Library")}
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {isOwnEntry && (
               <Button
                 type="button"

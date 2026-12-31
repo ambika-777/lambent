@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, ChevronDown, Star, Trash2, X, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import {
 } from "@/lib/entries";
 import { Button } from "@/components/ui/button";
 import { readLanguage } from "@/lib/preferences";
-import { t } from "@/lib/i18n";
+import { t, useUiLang } from "@/lib/i18n";
 import { RhymePanel } from "@/components/RhymePanel";
 import { DevanagariKeyboard } from "@/components/DevanagariKeyboard";
 import { shouldConvert, transliterateOnChange, fetchDevanagariWord, prefetchDevanagari } from "@/lib/transliterate";
@@ -51,6 +51,7 @@ export function EntryEditor({
   onUnpublish,
   publishAuthorName,
 }: EntryEditorProps) {
+  const lang = useUiLang();
   const [type, setType] = useState<EntryType>(initial.type);
   const [title, setTitle] = useState(initial.title);
   const [body, setBody] = useState(initial.body);
@@ -77,6 +78,9 @@ export function EntryEditor({
   const [publishing, setPublishing] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const keyboardPanelRef = useRef<HTMLDivElement>(null);
+  const [keyboardMaxHeight, setKeyboardMaxHeight] = useState<number | undefined>(undefined);
   const wordStartRef = useRef<number | null>(null);
   const titleWordStartRef = useRef<number | null>(null);
 
@@ -377,6 +381,51 @@ export function EntryEditor({
     persistDraft();
   }, [type, title, body, mood, tags, isFavorite, initial.id]);
 
+  // Keep the line being typed visible above the keyboard panel, and cap the panel's
+  // height so at least three lines of the poem stay visible while the panel is open.
+  useEffect(() => {
+    if (!showDevanagariKeyboard) return undefined;
+    const textarea = textareaRef.current;
+    const header = headerRef.current;
+    const panel = keyboardPanelRef.current;
+    if (!textarea || !header || !panel) return undefined;
+
+    const root = document.documentElement;
+    const lineHeightPx = parseFloat(getComputedStyle(textarea).lineHeight ?? "1.8") * parseFloat(getComputedStyle(textarea).fontSize ?? "19px") || 36;
+    const threeLines = 3 * lineHeightPx;
+    const maxHeight = root.clientHeight - header.offsetHeight - threeLines - 16;
+    if (maxHeight > 0 && maxHeight !== keyboardMaxHeight) setKeyboardMaxHeight(maxHeight);
+
+    function scrollLineIntoView() {
+      const panelBottom = panel.getBoundingClientRect().bottom;
+      const rect = textarea.getBoundingClientRect();
+      const textareaBottom = rect.bottom;
+      const scrollTop = textarea.scrollTop;
+      if (textareaBottom > panelBottom - 8) {
+        const overshoot = textareaBottom - (panelBottom - 8);
+        textarea.scrollTop = Math.min(scrollTop + overshoot, textarea.scrollHeight - textarea.clientHeight);
+      }
+    }
+
+    scrollLineIntoView();
+    requestAnimationFrame(scrollLineIntoView);
+
+    const onChange = () => scrollLineIntoView();
+    const onSelection = () => requestAnimationFrame(scrollLineIntoView);
+    textarea.addEventListener("change", onChange);
+    textarea.addEventListener("input", onChange);
+    textarea.addEventListener("select", onSelection);
+    textarea.addEventListener("keyup", onSelection);
+    textarea.addEventListener("mouseup", onSelection);
+    return () => {
+      textarea.removeEventListener("change", onChange);
+      textarea.removeEventListener("input", onChange);
+      textarea.removeEventListener("select", onSelection);
+      textarea.removeEventListener("keyup", onSelection);
+      textarea.removeEventListener("mouseup", onSelection);
+    };
+  }, [showDevanagariKeyboard, keyboardMaxHeight]);
+
   function addTag() {
     const cleaned = tagInput.trim().toLowerCase().replace(/^#/, "");
     if (!cleaned || tags.includes(cleaned)) {
@@ -452,18 +501,18 @@ export function EntryEditor({
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-10 bg-background">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-3">
+      <header className="sticky top-0 z-10 bg-background" ref={headerRef}>
+        <div className="mx-auto flex flex-wrap max-w-2xl items-center justify-between gap-3 px-5 py-3">
           <Link
             to={entryId ? "/entry/$id" : "/"}
             params={entryId ? { id: entryId } : {}}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex min-h-[44px] items-center gap-1.5 px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
             {t("Library")}
           </Link>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span
               className="hidden sm:block text-xs text-muted-foreground transition-opacity duration-300"
               aria-live="polite"
@@ -476,6 +525,7 @@ export function EntryEditor({
                 type="button"
                 variant="outline"
                 size="sm"
+                className="min-h-[44px] px-3"
                 onClick={() => {
                   if (isPublished) {
                     setPrivateConfirm(true);
@@ -492,7 +542,7 @@ export function EntryEditor({
                 <button
                   type="button"
                   onClick={() => setShowRhymePanel(true)}
-                  className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                  className="min-h-[44px] px-3 text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
                   aria-label={t("find a word")}
                 >
                   {t("find a word")}
@@ -502,7 +552,7 @@ export function EntryEditor({
                   <button
                     type="button"
                     onClick={() => setShowDevanagariKeyboard(true)}
-                    className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                    className="min-h-[44px] px-3 text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
                     aria-label={t("Devanagari keyboard")}
                   >
                     {t("keyboard")}
@@ -515,8 +565,8 @@ export function EntryEditor({
                     onClick={() => setShowRoman((prev) => !prev)}
                     className={
                       showRoman
-                        ? "text-xs font-medium text-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
-                        : "text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                        ? "min-h-[44px] px-3 text-xs font-medium text-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
+                        : "min-h-[44px] px-3 text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
                     }
                     aria-pressed={showRoman}
                     aria-label="रोमन"
@@ -529,6 +579,7 @@ export function EntryEditor({
                   type="button"
                   variant="ghost"
                   size="icon"
+                  className="min-h-[44px] min-w-[44px] px-3"
                   aria-label={isFavorite ? t("Remove from favourites") : t("Add to favourites")}
                   onClick={() => setIsFavorite((prev) => !prev)}
                 >
@@ -613,7 +664,7 @@ export function EntryEditor({
                 )}
               </>
 
-            <Button type="button" size="sm" onClick={handleDone} disabled={doneSaving}>
+            <Button type="button" size="sm" className="min-h-[44px] px-3" onClick={handleDone} disabled={doneSaving}>
               <Check className="h-4 w-4" />
               {doneSaving ? t("Finishing…") : t("Done")}
             </Button>
@@ -635,6 +686,8 @@ export function EntryEditor({
         />
 
         <DevanagariKeyboard
+          ref={keyboardPanelRef}
+          maxHeight={keyboardMaxHeight}
           isOpen={showDevanagariKeyboard}
           onClose={() => setShowDevanagariKeyboard(false)}
           onInsert={insertAtCursor}

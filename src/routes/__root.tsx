@@ -154,7 +154,7 @@ function RootComponent() {
       <ThemeManager />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <Toaster position="bottom-right" />
+      <Toaster position="bottom-right" style={{ bottom: "var(--toast-bottom, 16px)" }} />
     </QueryClientProvider>
   );
 }

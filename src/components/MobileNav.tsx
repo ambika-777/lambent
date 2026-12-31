@@ -2,6 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { t } from "@/lib/i18n";
 import { BookOpen, Feather, PenLine, Settings, Home } from "lucide-react";
 import type { Register } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 
 interface NavItem {
   to: string;
@@ -24,6 +25,31 @@ const NAV_ITEMS: NavItem[] = [
 
 export function MobileNav() {
   const location = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+
+    const root = document.documentElement;
+    const sync = () => {
+      const gap = 12;
+      root.style.setProperty("--mobile-nav-height", `${nav.offsetHeight}px`);
+      root.style.setProperty("--toast-bottom", `${nav.offsetHeight + gap}px`);
+    };
+
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(nav);
+    window.addEventListener("resize", sync);
+    window.visualViewport?.addEventListener("resize", sync);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", sync);
+      window.visualViewport?.removeEventListener("resize", sync);
+    };
+  }, []);
 
   function isActive(to: string): boolean {
     const p = location.pathname;
@@ -34,7 +60,7 @@ export function MobileNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-around bg-background px-4 py-2.5 sm:hidden pb-[env(safe-area-inset-bottom)]">
+    <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-50 flex justify-around bg-background px-4 py-2.5 sm:hidden pb-[env(safe-area-inset-bottom)]">
       {NAV_ITEMS.map((item) => {
         const active = isActive(item.to);
         const Icon = item.icon;

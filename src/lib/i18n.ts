@@ -39,6 +39,8 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     Save: "Save",
     Cancel: "Cancel",
     Delete: "Delete",
+    "Delete forever": "Delete forever",
+    "Deleting…": "Deleting…",
     Language: "Language",
     "Interface language": "Interface language",
     Mood: "Mood",
@@ -327,6 +329,14 @@ const STRINGS: Record<UiLang, Record<string, string>> = {
     Save: "सुरक्षित गर्नुहोस्",
     Cancel: "रद्द गर्नुहोस्",
     Delete: "मेटाउनुहोस्",
+    "Delete forever": "सदाका लागि मेटाउनुहोस्",
+    "Deleting…": "मेटाउँदै…",
+    "Delete this piece?": "यस टुक्रालाई मेटाउने?",
+    "It will move to Recently deleted in Settings. You can restore it from there, or delete it forever.":
+      "यो Settings मा रहेको Recently deleted मा जानेछ। तपाईंले त्यहाँबाट पुनर्स्थापना गर्न, वा सदाका लागि मेटाउन सक्नुहुन्छ।",
+    "Delete this entry forever?": "यस लेखलाई सदाका लागि मेटाउने?",
+    "This permanently removes it from Recently deleted. This cannot be undone.":
+      "यो Recently deleted बाट सदाका लागि हटिनेछ। यो फिर्ता ल्याउन सकिँदैन।",
     Language: "भाषा",
     "Interface language": "एपको भाषा",
     Mood: "मनोभाव",

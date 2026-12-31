@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useTheme, useFontSize, useLanguage, ThemeChoice } from "@/lib/preferences";
-import { LANGUAGES, type Language } from "@/lib/entries";
+import { entryTitle, formatEntryDate, LANGUAGES, type Language } from "@/lib/entries";
 import { Slider } from "@/components/ui/slider";
 import {
   PAGE_STYLES,
@@ -31,8 +31,7 @@ import {
   savePageStyle,
 } from "@/lib/notebook-preferences";
 import { entriesQueryOptions, deletedEntriesQueryOptions, updateEntry } from "@/lib/entries";
-import { t, writeUiLang, readUiLang, UiLang } from "@/lib/i18n";
-import { formatEntryDate } from "@/lib/entries";
+import { t, writeUiLang, readUiLang, UiLang, useUiLang } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/settings")({
@@ -51,6 +50,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 });
 
 function SettingsPage() {
+  useUiLang();
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -643,7 +643,7 @@ function RecentlyDeletedSection({
           className="flex items-center justify-between gap-4 p-3 rounded-lg border border-border/50 bg-card"
         >
           <div className="flex-1 min-w-0">
-            <p className="font-medium text-foreground truncate">{entry.title || t("Untitled")}</p>
+            <p className="font-medium text-foreground truncate">{entryTitle(entry) || t("Untitled")}</p>
             <p className="text-sm text-muted-foreground">
               {t(entry.type === "poem" ? "Poem" : entry.type === "journal" ? "Journal" : "Reading")}{" "}
               • {formatEntryDate(entry.updated_at)}
