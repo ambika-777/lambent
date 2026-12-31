@@ -606,6 +606,7 @@ function RecentlyDeletedSection({
 }: {
   onRequestDeleteForever: (id: string) => void;
 }) {
+  const lang = useUiLang();
   const queryClient = useQueryClient();
   const { data: deletedEntries } = useQuery(deletedEntriesQueryOptions);
 
@@ -634,7 +635,9 @@ function RecentlyDeletedSection({
 
   return (
     <div className="space-y-2">
-      {deletedEntries?.map((entry) => (
+      {deletedEntries?.map((entry) => {
+        const deletedAt = formatEntryDate(entry.updated_at, lang);
+        return (
         <div
           key={entry.id}
           className="flex items-center justify-between gap-4 p-3 rounded-lg border border-border/50 bg-card"
@@ -642,8 +645,8 @@ function RecentlyDeletedSection({
           <div className="flex-1 min-w-0">
             <p className="font-medium text-foreground truncate">{entryTitle(entry) || t("Untitled")}</p>
             <p className="text-sm text-muted-foreground">
-              {t(entry.type === "poem" ? "Poem" : entry.type === "journal" ? "Journal" : "Reading")}{" "}
-              • {formatEntryDate(entry.updated_at, lang)}
+              {t(entry.type === "poem" ? "Poem" : entry.type === "journal" ? "Journal" : "Reading")}
+              {deletedAt && ` • ${deletedAt}`}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -667,7 +670,8 @@ function RecentlyDeletedSection({
             </Button>
           </div>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

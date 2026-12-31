@@ -131,7 +131,7 @@ export function EntryCard({ entry, isPublished }: { entry: Entry; isPublished?: 
           )}
           <p className="font-serif uppercase tracking-wide text-[11px] text-muted-foreground">
             {formatEntryDate(entry.created_at, lang)}
-            {entry.updated_at !== entry.created_at &&
+            {new Date(entry.updated_at).getTime() - new Date(entry.created_at).getTime() > 60 * 1000 &&
               ` · ${lang === "ne" ? "सम्पादित" : "edited"} ${formatEntryDate(entry.updated_at, lang)}`}
           </p>
           {entry.tags.length > 0 && (

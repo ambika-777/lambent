@@ -257,13 +257,17 @@ export async function restoreEntryVersionFromFields(
 }
 
 export function formatEntryDate(iso: string, lang?: string): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (isNaN(date.getTime())) return "";
   const english = new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
-  }).format(new Date(iso));
+  }).format(date);
   if (lang !== "ne") return english;
-  const bs = NepaliDate.fromAD(new Date(iso)).format("D MMMM YYYY", "np");
+  let bs = NepaliDate.fromAD(date).format("D MMMM YYYY", "np");
+  bs = bs.replace("पौष", "पुस");
   return `${bs} · ${english}`;
 }
 

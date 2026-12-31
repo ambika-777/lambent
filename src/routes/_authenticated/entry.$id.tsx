@@ -382,8 +382,8 @@ function EntryDetailPage() {
             : entry.type === "poem"
               ? t("Poem")
               : t("Journal")}{" "}
-          ·{formatEntryDate(entry.created_at, lang)}
-          {entry.updated_at !== entry.created_at &&
+          · {formatEntryDate(entry.created_at, lang)}
+          {new Date(entry.updated_at).getTime() - new Date(entry.created_at).getTime() > 60 * 1000 &&
             ` · ${lang === "ne" ? "सम्पादित" : "edited"} ${formatEntryDate(entry.updated_at, lang)}`}
           {entry.mood ? ` · ${t(entry.mood)}` : ""}
         </p>
