@@ -655,7 +655,7 @@ function RecentlyDeletedSection({
               size="icon"
               onClick={() => restoreMutation.mutate(entry.id)}
               disabled={restoreMutation.isPending}
-              title={t("Restore")}
+              aria-label={t("Restore")}
             >
               <RotateCcw className="h-4 w-4" />
             </Button>
